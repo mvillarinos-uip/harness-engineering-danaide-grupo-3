@@ -31,6 +31,15 @@ def crear_ticket(datos: TicketCrear, sesion: SesionDep) -> TicketLeer:
     return TicketLeer.model_validate(ticket)
 
 
+@router.get("", response_model=list[TicketLeer])
+def listar_tickets(sesion: SesionDep) -> list[TicketLeer]:
+    """Devuelve todos los tickets, del más reciente al más antiguo."""
+    tickets = sesion.scalars(
+        select(Ticket).order_by(Ticket.creado_en.desc(), Ticket.orden_creacion.desc())
+    ).all()
+    return [TicketLeer.model_validate(ticket) for ticket in tickets]
+
+
 @router.get("/{ticket_id}", response_model=TicketLeer)
 def consultar_ticket(ticket_id: str, sesion: SesionDep) -> TicketLeer:
     """Devuelve un ticket por su identificador; 404 si no existe."""
