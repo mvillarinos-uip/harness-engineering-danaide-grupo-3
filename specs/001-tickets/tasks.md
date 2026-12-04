@@ -9,4 +9,4 @@ Cada una: test, ver fallar, código, suite verde, commit (`MDA-1 T<n>: ...`).
 - [x] **T5** Consultar ticket por ID (`GET /tickets/{ticket_id}`), incluyendo ID inexistente y formato no-UUID (R8, R9). `~1 h` `← T3`
 - [x] **T6** Listar tickets (`GET /tickets`) del más reciente al más antiguo, desempate por orden de creación y listado vacío (R10, R11). `~1.5 h` `← T3`
 - [x] **T7** `Dockerfile` (Python 3.12), `docker-compose.yml` (API + PostgreSQL) y `.env.example` con prueba de humo documentada. `~1.5 h` `← T2`
-- [ ] **T8** Tachar `[x] 1 · MDA-1` en `specs/backlog.md`, correr suite completa y preparar tabla de trazabilidad `R1..R11` para el PR. `~0.5 h` `← T4, T5, T6, T7`
+- [x] **T8** Tachar `[x] 1 · MDA-1` en `specs/backlog.md`, correr suite completa y preparar tabla de trazabilidad `R1..R11` para el PR. `~0.5 h` `← T4, T5, T6, T7`
