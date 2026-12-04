@@ -46,6 +46,16 @@ Para los gates en CI, habilitar las Actions en la pestaña **Actions** del fork:
 apagadas en los forks. Si este README cambia después de hacer el fork, el botón **Sync fork** trae
 los cambios.
 
+## Cómo levantar con Docker
+
+1. Copiar `.env.example` a `.env` y cambiar `POSTGRES_PASSWORD`.
+2. Levantar la API y PostgreSQL: `docker compose up --build -d`.
+3. Prueba de humo:
+   - `curl http://localhost:8000/salud` responde `{"estado":"ok"}`.
+   - `curl -X POST http://localhost:8000/tickets -H "Content-Type: application/json" -d '{"nombre_cliente":"Ana","contacto_cliente":"ana@ejemplo.com","categoria":"consulta","prioridad":"media","descripcion":"Prueba"}'` responde `201` con el ticket creado.
+   - `curl http://localhost:8000/tickets` lista ese ticket.
+4. Apagar con `docker compose down`.
+
 ## Cómo trabajamos
 
 - `constitution.md`: los acuerdos del proyecto. Cambian poco y con acuerdo del equipo.
