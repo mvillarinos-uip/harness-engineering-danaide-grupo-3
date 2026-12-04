@@ -1,6 +1,6 @@
 """Esquemas Pydantic de entrada y salida para tickets."""
 
-from datetime import datetime
+from datetime import datetime, timezone
 
 from pydantic import BaseModel, ConfigDict, field_validator
 
@@ -36,3 +36,11 @@ class TicketLeer(BaseModel):
     descripcion: str
     estado: str
     creado_en: datetime
+
+    @field_validator("creado_en")
+    @classmethod
+    def _en_utc(cls, valor: datetime) -> datetime:
+        """Devuelve la fecha en UTC; SQLite puede devolverla sin zona horaria."""
+        if valor.tzinfo is None:
+            return valor.replace(tzinfo=timezone.utc)
+        return valor.astimezone(timezone.utc)
