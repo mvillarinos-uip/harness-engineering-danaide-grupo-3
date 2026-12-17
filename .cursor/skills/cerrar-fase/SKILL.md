@@ -30,7 +30,9 @@ de revisar.
    el equipo; una respuesta ambigua no autoriza a cerrar.
 4. **Backlog.** La casilla la marca el verificador solo cuando todos los controles pasaron. Verificar
    el diff antes de seguir. La correspondencia por nombre no prueba que un test sea correcto: el
-   revisor debe leerlo y compararlo con el criterio.
+   revisor debe leerlo y compararlo con el criterio. Los tests se vinculan por número de criterio, no
+   por fase: con más de una fase, un `test_r1_...` de la anterior cuenta para el `R1` de la nueva. Si
+   los ids se repiten entre specs, comprobar a mano que el test aprobado es de la fase que se cierra.
 5. **PR.** Escribir el cuerpo del PR, con las secciones del PR de MDA-1:
    - historia y link al spec, plan y tareas;
    - la tabla de trazabilidad (criterio → test, con archivo y línea);

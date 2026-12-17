@@ -18,7 +18,8 @@ Cuando te invocan:
    `specs/`: un hook Python en `.cursor/` no es implementación de la fase.
    Si el diff no trae código de aplicación ni tests, revisá el spec y no pidas tests ni
    implementación, que llegan después del plan.
-   - **Criterios:** cada `R<n>` es testeable y tiene un solo «shall».
+   - **Criterios:** cada `R<n>` es testeable y tiene un solo «DEBE» (los criterios
+     del grupo están en español, con el patrón EARS: CUANDO / MIENTRAS / DONDE / SI... ENTONCES).
    - **Tamaño:** con más de unos 12 criterios, o con dos historias mezcladas, proponé partir la fase.
    - **Constitución:** criterios que repiten lo que la constitución ya fija (stack, datos, logs,
      seguridad). Van enlazados, no copiados.

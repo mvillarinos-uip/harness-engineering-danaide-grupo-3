@@ -22,7 +22,7 @@ En Linux o macOS, el Python del entorno es `.venv/bin/python`.
 - Tests (SQLite en memoria): `.venv/Scripts/python -m pytest -q`.
 - App sin Docker: `.venv/Scripts/python -m uvicorn app.main:app --reload`; sin `DATABASE_URL` usa SQLite local.
 - App con Docker: copiar `.env.example` a `.env`, definir `POSTGRES_PASSWORD` y correr `docker compose up --build -d`.
-- Lint: todavía no hay; entra con los gates de la clase 4.
+- Lint: todavía no hay; la constitución (Calidad) no acordó gates automáticos.
 
 ## Cómo trabajamos
 
