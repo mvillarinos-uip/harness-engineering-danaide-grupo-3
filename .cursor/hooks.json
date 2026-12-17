@@ -6,6 +6,11 @@
         "command": "python .cursor/hooks/spec_primero.py",
         "matcher": "Write",
         "timeout": 10
+      },
+      {
+        "command": "python .cursor/hooks/tests_sin_skip.py",
+        "matcher": "Write",
+        "timeout": 10
       }
     ],
     "beforeShellExecution": [
