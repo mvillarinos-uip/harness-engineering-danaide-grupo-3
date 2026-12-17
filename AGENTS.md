@@ -12,7 +12,7 @@ API de tickets de soporte con SLA por prioridad y escalamiento (FastAPI + Postgr
 | `app/`, `tests/` | API FastAPI y sus tests | Al implementar |
 | `docker-compose.yml`, `.env.example` | API + PostgreSQL | Al probar con Docker |
 | `.cursor/skills/`, `.cursor/agents/` | `/siguiente-fase`, `/cerrar-fase` y el `revisor` | Al abrir o cerrar una fase |
-| `.cursor/hooks/`, `.cursorignore` | Frenos del agente: comandos, lectura de secretos, spec primero | Si un hook frena una acción |
+| `.cursor/hooks/`, `.cursorignore` | Frenos del agente: comandos, lectura de secretos, spec primero, tests sin skip | Si un hook frena una acción |
 | `.github/workflows/gates.yml`, `gates/`, `evals/` | Gates del CI: trazabilidad, eval del spec, secretos, lint y tests | Si un check del PR da rojo |
 | `docs/checklist-harness-seguro.md` | Controles de seguridad del harness y dónde está cada uno | Al tocar permisos, hooks o el CI |
 | `docs/mcp-github.md` | Leer historias por MCP (opcional) | Solo si se conecta el MCP |
@@ -39,7 +39,7 @@ En Linux o macOS, el Python del entorno es `.venv/bin/python`.
 ## Qué no se toca
 
 - `main`: sin push directo ni forzado. Todo entra por PR.
-- Los tests no se modifican para que pasen ni se saltean (`skip`).
+- Los tests no se modifican para que pasen ni se saltean (`skip`, `xfail`): lo frena el hook `tests_sin_skip`.
 - El spec y el plan no cambian sin el OK del equipo: proponé el diff y esperá.
 - Nada que el spec no pida: ni paginación, ni borrado, ni autenticación.
 - `.env` y claves: no se leen ni se editan (los frenan los hooks `comandos` y `contexto`). El `.env` lo copia una persona.
