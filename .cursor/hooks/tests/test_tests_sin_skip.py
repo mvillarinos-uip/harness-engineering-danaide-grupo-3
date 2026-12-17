@@ -37,6 +37,11 @@ def correr(entrada):
     "def test_r1_x():\n    pytest.xfail('roto')",
     "@unittest.skip('x')\ndef test_r1_x(): ...",
     "@unittest.skipIf(True, 'x')\ndef test_r1_x(): ...",
+    "from pytest import mark\n\n@mark.skip\ndef test_r1_x(): ...",
+    "from pytest import mark\n\n@mark.xfail(reason='x')\ndef test_r1_x(): ...",
+    "@pytest.mark.parametrize('x', [pytest.param(1, marks=pytest.mark.skip)])\ndef test_r1_x(x): ...",
+    "def test_r1_x():\n    raise unittest.SkipTest('x')",
+    "from unittest import SkipTest\n\ndef test_r1_x():\n    raise SkipTest()",
 ])
 def test_frena_skip_en_tests(contenido):
     assert decidir("/repo/tests/test_crear_ticket.py", contenido) == "deny"
@@ -69,9 +74,20 @@ def test_pasa_si_no_es_un_archivo_de_tests(ruta):
     "saltear = []  # skip_list",
     "def test_r1_omitidos(): assert 'skipped' not in resultado",
     "def test_r2_x():\n    assert pytest.approx(1) == 1",
+    "def test_r3_x():\n    assert marca.skipped == 0",
+    "psycopg = pytest.importorskip('psycopg')  # dependencia opcional: límite documentado del hook",
 ])
 def test_pasa_texto_parecido_que_no_es_un_salteo(contenido):
     assert decidir("/repo/tests/test_x.py", contenido) == "allow"
+
+
+@pytest.mark.parametrize("ruta", [
+    "/repo/.cursor/hooks/tests/test_tests_sin_skip.py",
+    ".cursor/skills/cerrar-fase/tests/test_verificar_cierre.py",
+    "C:\\repo\\.cursor\\hooks\\tests\\test_hooks.py",
+])
+def test_los_tests_del_harness_en_cursor_quedan_libres(ruta):
+    assert decidir(ruta, "@pytest.mark.skip\ndef test_x(): ...") == "allow"
 
 
 # --- Contrato del hook (stdin/stdout) y falla abierto --------------------------------------------
@@ -80,6 +96,14 @@ def test_stdin_deny_trae_mensaje_para_la_persona_y_para_el_agente():
     salida = correr(json.dumps(evento("/repo/tests/test_x.py", "@pytest.mark.skip\ndef test_r1_x(): ...")))
     assert salida["permission"] == "deny"
     assert "tests_sin_skip" in salida["user_message"] and "agent_message" in salida
+
+
+def test_la_salida_es_ascii_para_que_un_deny_no_dependa_de_la_consola():
+    entrada = json.dumps(evento("/repo/tests/test_x.py", "@pytest.mark.skip\ndef test_r1_x(): ..."))
+    resultado = subprocess.run([sys.executable, str(HOOKS / "tests_sin_skip.py")], input=entrada,
+                               capture_output=True, text=True)
+    assert resultado.stdout.isascii()
+    assert json.loads(resultado.stdout)["permission"] == "deny"
 
 
 def test_stdin_allow_de_un_test_normal():

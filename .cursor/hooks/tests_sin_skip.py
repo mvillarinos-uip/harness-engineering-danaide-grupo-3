@@ -1,13 +1,23 @@
 """Hook preToolUse de Cursor: los tests no se saltean ni se marcan como fallo esperado.
 
 Frena la escritura de un archivo de tests (carpeta tests/, test_*.py o conftest.py) cuyo contenido
-agrega pytest.mark.skip, skipif o xfail, pytest.skip(), pytest.xfail() o unittest.skip*. Un test que
-no corre no prueba nada: si hace falta saltear uno, lo decide una persona del equipo.
+agrega mark.skip, mark.skipif o mark.xfail (con o sin el prefijo pytest.), pytest.skip(),
+pytest.xfail(), unittest.skip* o SkipTest. Un test que no corre no prueba nada: si hace falta
+saltear uno, lo decide una persona del equipo. Los archivos de .cursor/ quedan libres (son del
+harness, no de la aplicación).
 
 Recibe el evento como JSON por stdin y responde JSON por stdout. Ante cualquier error inesperado
 deja pasar (falla abierto): es un freno de equipo, no un control de seguridad, igual que
-spec_primero. Solo ve las escrituras de la herramienta Write (ver el matcher en hooks.json): un skip
-agregado por la terminal o por otra herramienta no pasa por acá.
+spec_primero.
+
+Límites, a propósito:
+- Es una búsqueda de texto: no ve un salto por configuración (pytest.ini, -k, --deselect), por
+  plugins ni por pytest.importorskip, que es una dependencia opcional y no un salto del equipo.
+- Solo ve las escrituras de la herramienta Write (ver el matcher en hooks.json): un salto agregado
+  por la terminal o por otra herramienta no pasa por acá.
+- Lee el evento igual que spec_primero (tool_input con campos de ruta y de contenido). Ese esquema
+  se supuso a partir del kit y no se probó dentro de Cursor: si Cursor usa otros nombres, el hook
+  deja pasar todo en silencio. Confirmarlo en Customize, Hooks, Execution Log.
 """
 
 import json
@@ -16,9 +26,10 @@ import sys
 from pathlib import PurePath
 
 SALTEO = re.compile(
-    r"pytest\.mark\.(?:skip|skipif|xfail)\b"
+    r"\bmark\.(?:skip|skipif|xfail)\b"  # pytest.mark.skip y también «from pytest import mark»
     r"|\bpytest\.(?:skip|xfail)\s*\("
-    r"|\bunittest\.skip(?:If|Unless)?\b",
+    r"|\bunittest\.skip(?:If|Unless)?\b"
+    r"|\bSkipTest\b",
 )
 
 
@@ -28,13 +39,16 @@ def responder(permiso, usuario="", agente=""):
         salida["user_message"] = usuario
     if agente:
         salida["agent_message"] = agente
-    print(json.dumps(salida, ensure_ascii=False))
+    # ASCII con escapes \uXXXX: con otra codificación de consola, un deny no se convierte en allow.
+    print(json.dumps(salida))
     sys.exit(0)
 
 
 def es_archivo_de_tests(ruta):
-    """True si la ruta es de tests: carpeta tests/, test_*.py o conftest.py."""
+    """True si la ruta es de tests de la aplicación: carpeta tests/, test_*.py o conftest.py."""
     p = PurePath(ruta.replace("\\", "/"))
+    if ".cursor" in p.parts:
+        return False
     return "tests" in p.parts[:-1] or p.name == "conftest.py" or (p.name.startswith("test_") and p.suffix == ".py")
 
 
