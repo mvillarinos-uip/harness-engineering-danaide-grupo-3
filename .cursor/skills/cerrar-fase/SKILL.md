@@ -9,16 +9,19 @@ disable-model-invocation: true
 Lleva una fase terminada hasta el PR. **No mergea**: el merge lo hace una persona del grupo después
 de revisar.
 
-> Ajustar al repo del grupo: el comando y la carpeta de tests van en `COMANDO_TESTS` y
-> `CARPETA_TESTS`, al principio de `verificar_cierre.py` (con Docker, ahí va el comando del compose).
+> Ajustada al repo del grupo: `verificar_cierre.py` corre `pytest tests -q` con el mismo Python que
+> lo ejecuta, por eso se lo llama con el Python del entorno virtual (`.venv`). Si cambia el comando o
+> la carpeta de tests, se ajustan `COMANDO_TESTS` y `CARPETA_TESTS` al principio de ese archivo.
 
 ## Pasos
 
 1. **Fase.** Sacar la historia `MDA-n` del nombre de la rama y buscar su spec en
    `specs/*/spec.md`. Si no hay spec, frenar: sin spec no hay fase que cerrar.
-2. **Verificación.** Ejecutar `python .cursor/skills/cerrar-fase/verificar_cierre.py`. Este comando
-   identifica la fase y el spec, corre los tests, comprueba un test aprobado por cada criterio y
-   recién entonces marca la casilla del backlog. No marques la casilla por otra vía.
+2. **Verificación.** Ejecutar `.venv/Scripts/python .cursor/skills/cerrar-fase/verificar_cierre.py`
+   (en Linux o macOS, `.venv/bin/python`). Este comando identifica la fase y el spec, corre los
+   tests, comprueba un test aprobado por cada criterio y recién entonces marca la casilla del
+   backlog. No marques la casilla por otra vía. Si la casilla ya estaba tachada a mano, el
+   verificador frena aunque los tests pasen: avisarlo, no destacharla ni forzarlo.
 3. **Si dice «NO SE CIERRA».** Mostrar su salida: qué criterios tienen test y cuáles no, o por qué
    no corrieron los tests. Para los criterios sin test, proponer el nombre de cada test
    (`test_r<n>_<qué verifica>`) sin escribirlos: se escriben solo con OK explícito, y después se
@@ -28,12 +31,13 @@ de revisar.
 4. **Backlog.** La casilla la marca el verificador solo cuando todos los controles pasaron. Verificar
    el diff antes de seguir. La correspondencia por nombre no prueba que un test sea correcto: el
    revisor debe leerlo y compararlo con el criterio.
-5. **PR.** Escribir el cuerpo del PR:
-   - historia y link al spec;
-   - la tabla de trazabilidad;
-   - decisiones y desvíos: lo que el código descubrió y el spec no decía, y qué se hizo (reintentar,
-     replanear o escalar);
-   - qué tiene que mirar quien revisa.
+5. **PR.** Escribir el cuerpo del PR, con las secciones del PR de MDA-1:
+   - historia y link al spec, plan y tareas;
+   - la tabla de trazabilidad (criterio → test, con archivo y línea);
+   - decisiones del plan y cambios al spec: lo que el código descubrió y el spec no decía, y qué se
+     hizo (reintentar, replanear o escalar);
+   - validación: qué se corrió y qué **no** se verificó;
+   - qué tiene que mirar quien revisa, y que lo revise otra persona del equipo.
 
    El PR va **contra el main del fork**, no contra el repo de la cursada. Con `gh` disponible, sacar
    el fork de `git remote get-url origin` y usar
