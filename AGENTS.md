@@ -26,6 +26,7 @@ En Linux o macOS, el Python del entorno es `.venv/bin/python`.
 - App sin Docker: `.venv/Scripts/python -m uvicorn app.main:app --reload`; sin `DATABASE_URL` usa SQLite local.
 - App con Docker: copiar `.env.example` a `.env`, definir `POSTGRES_PASSWORD` y correr `docker compose up --build -d`.
 - Lint: `.venv/Scripts/python -m pip install ruff`, luego `.venv/Scripts/python -m ruff check --select E,F,W --ignore E501 .` (las mismas reglas que el CI).
+- Tests del harness (hooks, gates y eval; el CI no los corre): `.venv/Scripts/python -m pytest -q evals/tests gates/tests .cursor/hooks/tests`.
 
 ## Cómo trabajamos
 
@@ -33,13 +34,13 @@ En Linux o macOS, el Python del entorno es `.venv/bin/python`.
 - Un test por criterio, con su id: `test_r<n>_<qué verifica>`. Se escribe primero y se ve fallar antes del código.
 - PR al `main` del fork del grupo: `gh pr create --repo <usuario>/<fork> --base main`, con la tabla criterio → test, revisado por otra persona.
 - Fase nueva: `/siguiente-fase`. Fase terminada: `/cerrar-fase`. Antes de abrir el PR: subagente `revisor`.
-- Un check del CI en rojo es un hallazgo: se arregla o se anota en el PR. No se desactiva el gate.
+- Un check del CI en rojo es un hallazgo: se arregla o se anota en el PR. No se desactiva el gate. Una fase con criterios sin test no se cierra (`/cerrar-fase`).
 - Si el spec o el plan no alcanzan para decidir, preguntá: no inventes.
 
 ## Qué no se toca
 
 - `main`: sin push directo ni forzado. Todo entra por PR.
-- Los tests no se modifican para que pasen ni se saltean (`skip`, `xfail`): lo frena el hook `tests_sin_skip`.
+- Los tests no se modifican para que pasen ni se saltean (`skip`, `xfail`). El hook `tests_sin_skip` frena los casos habituales en Cursor; la regla rige igual donde no llega.
 - El spec y el plan no cambian sin el OK del equipo: proponé el diff y esperá.
 - Nada que el spec no pida: ni paginación, ni borrado, ni autenticación.
-- `.env` y claves: no se leen ni se editan (los frenan los hooks `comandos` y `contexto`). El `.env` lo copia una persona.
+- `.env` y claves: no se leen ni se editan. Los hooks `comandos` y `contexto` frenan los casos habituales en Cursor, no todas las variantes. El `.env` lo copia una persona.

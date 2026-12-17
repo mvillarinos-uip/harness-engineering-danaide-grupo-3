@@ -15,8 +15,14 @@ htmlcov/
 *.sqlite
 *.sqlite3
 
-# Credenciales de herramientas: el token del MCP va en ~/.cursor/mcp.json, nunca en el repo
+# Credenciales y configuración local de herramientas: el token del MCP va en ~/.cursor/mcp.json, nunca en el repo
 .cursor/mcp.json
+.claude/settings.local.json
+
+# Claves y certificados (los mismos patrones que .cursorignore)
+*.pem
+*.key
+secrets/
 
 # Editores / SO
 .DS_Store
