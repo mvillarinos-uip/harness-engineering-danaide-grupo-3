@@ -78,8 +78,21 @@ def asignar_responsable(
 def responder_ticket(
     ticket_id: str, datos: RespuestaCrear, sesion: SesionDep
 ) -> RespuestaLeer:
-    """Registra una respuesta del responsable, con su autor y su fecha en UTC."""
+    """Registra una respuesta del responsable, con su autor y su fecha en UTC.
+
+    Se rechaza con 409 si el ticket no tiene responsable o si el autor no es el responsable.
+    """
     ticket = _buscar_ticket(sesion, ticket_id)
+    if ticket.responsable is None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="El ticket no tiene responsable: hay que asignarlo antes de responder",
+        )
+    if datos.autor.casefold() != ticket.responsable.casefold():
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Solo el responsable del ticket puede responderlo",
+        )
     respuesta = Respuesta(
         ticket_id=ticket.id,
         autor=datos.autor,
