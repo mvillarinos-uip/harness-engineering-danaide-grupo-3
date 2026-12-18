@@ -2,7 +2,7 @@
 
 El setlist: el orden de los temas. Fases chicas, en orden de implementación. Cada una: una historia de Jira, un spec, un merge.
 
-- [ ] 1 · MDA-1 Crear y consultar tickets
+- [x] 1 · MDA-1 Crear y consultar tickets
   - Spec: [`001-tickets`](001-tickets/spec.md). El ticket nace con identificador, estado "abierto" y fecha de creación; sin nivel ni vencimientos.
 - [ ] 2 · MDA-2 Asignar y responder tickets
   - Para el spec: ¿se asigna a una persona o a un equipo? ¿La categoría define el equipo? ¿Se puede reasignar? Candidata a partir en asignar y responder.

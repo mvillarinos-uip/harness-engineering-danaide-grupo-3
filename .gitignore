@@ -1,0 +1,20 @@
+# Entornos virtuales y caches de Python
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Variables de entorno y bases locales
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+
+# Editores / SO
+.DS_Store
+Thumbs.db
