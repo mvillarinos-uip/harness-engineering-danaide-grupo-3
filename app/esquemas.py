@@ -9,6 +9,13 @@ CategoriaTicket = Literal["acceso", "incidente", "consulta", "solicitud"]
 PrioridadTicket = Literal["baja", "media", "alta"]
 
 
+def _a_utc(valor: datetime) -> datetime:
+    """Pasa una fecha a UTC; si llega sin zona horaria, la toma como UTC."""
+    if valor.tzinfo is None:
+        return valor.replace(tzinfo=timezone.utc)
+    return valor.astimezone(timezone.utc)
+
+
 def _normalizar_opcion(valor: object) -> object:
     """Recorta espacios y pasa a minúsculas un valor de categoría o prioridad."""
     if isinstance(valor, str):
@@ -46,6 +53,37 @@ class TicketLeer(BaseModel):
     @classmethod
     def _en_utc(cls, valor: datetime) -> datetime:
         """Devuelve la fecha en UTC; SQLite puede devolverla sin zona horaria."""
-        if valor.tzinfo is None:
-            return valor.replace(tzinfo=timezone.utc)
-        return valor.astimezone(timezone.utc)
+        return _a_utc(valor)
+
+
+class ResponsableAsignar(BaseModel):
+    """Datos para asignar o reasignar un ticket: el nombre de la persona responsable."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    nombre: str = Field(min_length=1, max_length=100)
+
+
+class RespuestaCrear(BaseModel):
+    """Datos que el responsable envía para registrar una respuesta."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    autor: str = Field(min_length=1, max_length=100)
+    texto: str = Field(min_length=1, max_length=1000)
+
+
+class RespuestaLeer(BaseModel):
+    """Respuesta tal como se devuelve por la API."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    autor: str
+    texto: str
+    creado_en: datetime
+
+    @field_validator("creado_en")
+    @classmethod
+    def _en_utc(cls, valor: datetime) -> datetime:
+        """Devuelve la fecha en UTC; SQLite puede devolverla sin zona horaria."""
+        return _a_utc(valor)

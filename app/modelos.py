@@ -2,8 +2,8 @@
 
 from datetime import datetime
 
-from sqlalchemy import DateTime, Integer, String
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import DateTime, ForeignKey, Integer, String
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 
@@ -25,3 +25,24 @@ class Ticket(Base):
     estado: Mapped[str] = mapped_column(String(20), nullable=False)
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     responsable: Mapped[str | None] = mapped_column(String(100), nullable=True)
+
+    respuestas: Mapped[list["Respuesta"]] = relationship(
+        back_populates="ticket",
+        order_by="[Respuesta.creado_en, Respuesta.orden]",
+    )
+
+
+class Respuesta(Base):
+    """Respuesta que el responsable de un ticket deja registrada."""
+
+    __tablename__ = "respuestas"
+
+    orden: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    ticket_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("tickets.id"), nullable=False
+    )
+    autor: Mapped[str] = mapped_column(String(100), nullable=False)
+    texto: Mapped[str] = mapped_column(String(1000), nullable=False)
+    creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+    ticket: Mapped[Ticket] = relationship(back_populates="respuestas")
