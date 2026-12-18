@@ -11,6 +11,7 @@ El setlist: el orden de los temas. Fases chicas, en orden de implementación. Ca
   - Spec: [`003-cerrar-tickets`](003-cerrar-tickets/spec.md). Solo el responsable cierra un ticket en curso, con nota de cierre obligatoria; un ticket cerrado rechaza respuestas y asignaciones; no se reabre.
   - Para el spec: regla candidata, un ticket cerrado rechaza nuevas respuestas. ¿Se puede reabrir? ¿Hace falta una nota de cierre?
 - [ ] 4 · MDA-4 SLA por prioridad (vencimientos)
+  - Spec: [`004-sla-vencimientos`](004-sla-vencimientos/spec.md). Horas corridas desde la creación: alta 1 h / 8 h, media 4 h / 24 h, baja 8 h / 72 h (primera respuesta / resolución). Solo fija y muestra los vencimientos; marcar lo vencido es MDA-6.
   - Para el spec: ¿SLA en horas hábiles o corridas? ¿Cuánto dura cada SLA por prioridad (baja, media, alta)? Candidata a partir en primera respuesta y resolución.
 - [ ] 5 · MDA-5 Escalar de nivel (1, 2 y 3)
   - Para el spec: ¿todo ticket nace en nivel 1? ¿Se escala de a un nivel? ¿Se puede bajar de nivel? ¿Quién escala?
