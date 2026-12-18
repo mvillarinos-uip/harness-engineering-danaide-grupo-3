@@ -5,8 +5,8 @@ from datetime import datetime, timezone
 import pytest
 from pydantic import ValidationError
 
-from app.esquemas import RespuestaCrear, RespuestaLeer, ResponsableAsignar
-from app.modelos import Respuesta
+from app.esquemas import RespuestaCrear, RespuestaLeer, ResponsableAsignar, TicketDetalle
+from app.modelos import Respuesta, Ticket
 
 
 def test_responsable_recorta_espacios_del_nombre() -> None:
@@ -114,3 +114,57 @@ def test_respuesta_leer_devuelve_la_fecha_en_utc_aunque_llegue_sin_zona() -> Non
 
     assert lectura.creado_en == datetime(2026, 12, 4, 12, 30, tzinfo=timezone.utc)
     assert lectura.creado_en.utcoffset().total_seconds() == 0
+
+
+def test_ticket_detalle_suma_responsable_y_respuestas_a_los_datos_del_ticket() -> None:
+    """Verifica que el detalle exponga los datos del ticket, su responsable y sus respuestas."""
+    ticket = Ticket(
+        id="5f1c2a3e-8d4b-4c6e-9a7f-1b2c3d4e5f60",
+        nombre_cliente="Ana Pérez",
+        contacto_cliente="ana@ejemplo.com",
+        categoria="acceso",
+        prioridad="alta",
+        descripcion="No puedo ingresar al sistema",
+        estado="en curso",
+        creado_en=datetime(2026, 12, 4, 12, 0, tzinfo=timezone.utc),
+        responsable="Laura Gómez",
+        respuestas=[
+            Respuesta(
+                autor="Laura Gómez",
+                texto="Ya lo revisamos",
+                creado_en=datetime(2026, 12, 4, 12, 30, tzinfo=timezone.utc),
+            )
+        ],
+    )
+
+    datos = TicketDetalle.model_validate(ticket).model_dump()
+
+    assert datos["responsable"] == "Laura Gómez"
+    assert datos["estado"] == "en curso"
+    assert datos["respuestas"] == [
+        {
+            "autor": "Laura Gómez",
+            "texto": "Ya lo revisamos",
+            "creado_en": datetime(2026, 12, 4, 12, 30, tzinfo=timezone.utc),
+        }
+    ]
+    assert "orden_creacion" not in datos
+
+
+def test_ticket_detalle_de_un_ticket_sin_responsable_ni_respuestas() -> None:
+    """Verifica que la ausencia de responsable sea None y la de respuestas, una lista vacía."""
+    ticket = Ticket(
+        id="5f1c2a3e-8d4b-4c6e-9a7f-1b2c3d4e5f60",
+        nombre_cliente="Ana Pérez",
+        contacto_cliente="ana@ejemplo.com",
+        categoria="acceso",
+        prioridad="alta",
+        descripcion="No puedo ingresar al sistema",
+        estado="abierto",
+        creado_en=datetime(2026, 12, 4, 12, 0, tzinfo=timezone.utc),
+    )
+
+    datos = TicketDetalle.model_validate(ticket).model_dump()
+
+    assert datos["responsable"] is None
+    assert datos["respuestas"] == []

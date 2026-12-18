@@ -14,6 +14,7 @@ from app.esquemas import (
     RespuestaLeer,
     ResponsableAsignar,
     TicketCrear,
+    TicketDetalle,
     TicketLeer,
 )
 from app.modelos import Respuesta, Ticket
@@ -54,22 +55,22 @@ def listar_tickets(sesion: SesionDep) -> list[TicketLeer]:
     return [TicketLeer.model_validate(ticket) for ticket in tickets]
 
 
-@router.get("/{ticket_id}", response_model=TicketLeer)
-def consultar_ticket(ticket_id: str, sesion: SesionDep) -> TicketLeer:
-    """Devuelve un ticket por su identificador; 404 si no existe."""
-    return TicketLeer.model_validate(_buscar_ticket(sesion, ticket_id))
+@router.get("/{ticket_id}", response_model=TicketDetalle)
+def consultar_ticket(ticket_id: str, sesion: SesionDep) -> TicketDetalle:
+    """Devuelve un ticket con su responsable y sus respuestas; 404 si no existe."""
+    return TicketDetalle.model_validate(_buscar_ticket(sesion, ticket_id))
 
 
-@router.put("/{ticket_id}/responsable", response_model=TicketLeer)
+@router.put("/{ticket_id}/responsable", response_model=TicketDetalle)
 def asignar_responsable(
     ticket_id: str, datos: ResponsableAsignar, sesion: SesionDep
-) -> TicketLeer:
+) -> TicketDetalle:
     """Asigna o reasigna el ticket a una persona y lo deja en curso."""
     ticket = _buscar_ticket(sesion, ticket_id)
     ticket.responsable = datos.nombre
     ticket.estado = "en curso"
     sesion.commit()
-    return TicketLeer.model_validate(ticket)
+    return TicketDetalle.model_validate(ticket)
 
 
 @router.post(

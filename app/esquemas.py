@@ -87,3 +87,10 @@ class RespuestaLeer(BaseModel):
     def _en_utc(cls, valor: datetime) -> datetime:
         """Devuelve la fecha en UTC; SQLite puede devolverla sin zona horaria."""
         return _a_utc(valor)
+
+
+class TicketDetalle(TicketLeer):
+    """Ticket con su responsable y sus respuestas, de la más antigua a la más reciente."""
+
+    responsable: str | None
+    respuestas: list[RespuestaLeer]
