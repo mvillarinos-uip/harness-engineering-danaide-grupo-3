@@ -44,7 +44,7 @@ Los ids son estables: no se renumeran. Cada criterio se vuelve al menos un test 
 
 ### Consultar
 
-- **R5.** CUANDO se crea o se consulta un ticket, el sistema DEBE devolverlo con sus dos vencimientos.
+- **R5.** CUANDO se crea o se consulta un ticket, el sistema DEBE devolverlo con sus dos vencimientos (o su ausencia, si el ticket se creó antes de esta fase).
 
 ## Fuera de alcance
 
@@ -61,7 +61,7 @@ Lo que este tema no toca:
 
 ## Preguntas abiertas
 
-- Los tickets creados antes de esta fase (datos sintéticos de MDA-1 y MDA-2): ¿quedan sin vencimientos o se calculan con su fecha de creación? Propuesta: quedan sin vencimientos; calcularlos los marcaría como vencidos de golpe cuando llegue MDA-6.
+- Los tickets creados antes de esta fase (datos sintéticos de MDA-1 y MDA-2): ¿quedan sin vencimientos o se calculan con su fecha de creación? Propuesta: quedan sin vencimientos (R5 ya admite su ausencia); calcularlos los marcaría como vencidos de golpe cuando llegue MDA-6, que junto con MDA-7 tendría que ignorar los tickets sin vencimientos. Si el equipo prefiere calcularlos, cambia R5.
 - ¿El listado de tickets muestra los dos vencimientos? Propuesta: sí; se confirma en el plan.
 
 Decisiones acordadas en la entrevista: plazos en horas corridas, contados desde la creación y en UTC; alta 1 h / 8 h, media 4 h / 24 h y baja 8 h / 72 h (primera respuesta / resolución); esta fase solo fija y muestra los vencimientos; una sola fase, sin partir en primera respuesta y resolución.
