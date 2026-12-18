@@ -39,8 +39,8 @@ def _responder(cliente: TestClient, ticket_id: str, cuerpo: dict):
 
 
 def _cantidad_de_respuestas(sesion: Session, ticket_id: str) -> int:
-    """Cuenta las respuestas guardadas del ticket, leyéndolas de la base."""
-    sesion.expire_all()
+    """Cuenta las respuestas confirmadas del ticket, leyéndolas de la base."""
+    sesion.rollback()  # descarta lo que la ruta no confirmó con commit
     return len(list(sesion.scalars(select(Respuesta).where(Respuesta.ticket_id == ticket_id))))
 
 
@@ -111,7 +111,7 @@ def test_r6_rechaza_la_respuesta_si_el_ticket_no_tiene_responsable(
 
     assert respuesta.status_code == 409
     assert _cantidad_de_respuestas(sesion, ticket.id) == 0
-    sesion.expire_all()
+    sesion.rollback()  # descarta lo que la ruta no confirmó con commit
     guardado = sesion.scalar(select(Ticket).where(Ticket.id == ticket.id))
     assert guardado is not None
     assert guardado.estado == "abierto"
@@ -128,7 +128,7 @@ def test_r7_rechaza_la_respuesta_si_el_autor_no_es_el_responsable(
 
     assert respuesta.status_code == 409
     assert _cantidad_de_respuestas(sesion, ticket.id) == 0
-    sesion.expire_all()
+    sesion.rollback()  # descarta lo que la ruta no confirmó con commit
     guardado = sesion.scalar(select(Ticket).where(Ticket.id == ticket.id))
     assert guardado is not None
     assert guardado.estado == "en curso"

@@ -64,8 +64,9 @@ los cambios.
 
 MDA-2 suma la columna `responsable` a la tabla `tickets` y la tabla `respuestas`. La API crea las
 tablas que faltan al arrancar, pero **no agrega columnas a una tabla que ya existe**. Con una base
-creada antes de MDA-2, la API arranca y, aun así, toda lectura de tickets responde `500` (en el log:
-`column tickets.responsable does not exist`). Hay dos salidas:
+creada antes de MDA-2, la API arranca y, aun así, toda operación sobre tickets (crear, listar,
+consultar, asignar y responder) responde `500` (en el log: `column tickets.responsable does not
+exist`); solo `/salud` sigue respondiendo. Hay dos salidas:
 
 - **Conservar los tickets.** Levantar la versión nueva (`docker compose up --build -d`) y agregar la
   columna a mano, sin reiniciar la API:

@@ -34,8 +34,8 @@ def _crear_ticket_en_base(
 
 
 def _ticket_guardado(sesion: Session, ticket_id: str) -> Ticket:
-    """Vuelve a leer el ticket desde la base, sin usar lo que quedó en memoria."""
-    sesion.expire_all()
+    """Vuelve a leer el ticket desde la base, viendo solo lo que la ruta confirmó."""
+    sesion.rollback()  # descarta lo que la ruta no confirmó con commit
     ticket = sesion.scalar(select(Ticket).where(Ticket.id == ticket_id))
     assert ticket is not None
     return ticket

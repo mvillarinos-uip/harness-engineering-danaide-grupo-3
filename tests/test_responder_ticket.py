@@ -36,8 +36,8 @@ def _responder(cliente: TestClient, ticket_id: str, cuerpo: dict):
 
 
 def _respuestas_guardadas(sesion: Session, ticket_id: str) -> list[Respuesta]:
-    """Lee de la base las respuestas del ticket, de la primera a la última registrada."""
-    sesion.expire_all()
+    """Lee de la base las respuestas confirmadas del ticket, de la primera a la última registrada."""
+    sesion.rollback()  # descarta lo que la ruta no confirmó con commit
     return list(
         sesion.scalars(
             select(Respuesta).where(Respuesta.ticket_id == ticket_id).order_by(Respuesta.orden)
@@ -99,7 +99,9 @@ def test_r4_reconoce_al_responsable_sin_distinguir_mayusculas_ni_espacios(
     respuesta = _responder(cliente, ticket.id, {"autor": "  LAURA gómez ", "texto": "Listo"})
 
     assert respuesta.status_code == 201
-    assert len(_respuestas_guardadas(sesion, ticket.id)) == 1
+    # El autor se guarda como lo escribió (recortado); no se reemplaza por el nombre del responsable.
+    assert respuesta.json()["autor"] == "LAURA gómez"
+    assert [r.autor for r in _respuestas_guardadas(sesion, ticket.id)] == ["LAURA gómez"]
 
 
 def test_r4_un_ticket_puede_tener_varias_respuestas(
@@ -168,8 +170,24 @@ def test_r8_responder_deja_sin_cambios_el_estado_y_el_responsable(
     for texto in ("primera", "segunda"):
         assert _responder(cliente, ticket.id, {"autor": "Laura Gómez", "texto": texto}).status_code == 201
 
-    sesion.expire_all()
+    sesion.rollback()  # descarta lo que la ruta no confirmó con commit
     guardado = sesion.scalar(select(Ticket).where(Ticket.id == ticket.id))
     assert guardado is not None
     assert guardado.estado == "en curso"
     assert guardado.responsable == "Laura Gómez"
+
+
+def test_r8_responder_con_otras_mayusculas_no_pisa_el_nombre_del_responsable(
+    cliente: TestClient, sesion: Session
+) -> None:
+    """R8: el autor escrito con otras mayúsculas no cambia al responsable guardado."""
+    ticket = _crear_ticket_en_curso(sesion, responsable="Laura Gómez")
+
+    respuesta = _responder(cliente, ticket.id, {"autor": "  LAURA gómez ", "texto": "Listo"})
+
+    assert respuesta.status_code == 201
+    sesion.rollback()  # descarta lo que la ruta no confirmó con commit
+    guardado = sesion.scalar(select(Ticket).where(Ticket.id == ticket.id))
+    assert guardado is not None
+    assert guardado.responsable == "Laura Gómez"
+    assert guardado.estado == "en curso"

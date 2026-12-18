@@ -72,7 +72,7 @@ def test_r10_asignar_o_responder_a_un_ticket_que_no_existe_no_registra_nada(
     cliente.put(f"/tickets/{ticket_id}/responsable", json={"nombre": "Laura Gómez"})
     cliente.post(f"/tickets/{ticket_id}/respuestas", json={"autor": "Laura Gómez", "texto": "Hola"})
 
-    sesion.expire_all()
+    sesion.rollback()  # descarta lo que la ruta no confirmó con commit
     assert sesion.scalars(select(Ticket)).all() == []
     assert sesion.scalars(select(Respuesta)).all() == []
 

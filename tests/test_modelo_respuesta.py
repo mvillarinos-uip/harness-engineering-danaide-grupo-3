@@ -127,3 +127,14 @@ def test_respuestas_del_ticket_van_de_la_mas_antigua_a_la_mas_reciente(
 
     assert recuperado is not None
     assert [r.texto for r in recuperado.respuestas] == ["primera", "segunda", "tercera"]
+
+
+def test_la_relacion_desempata_las_respuestas_por_orden_de_registro() -> None:
+    """R9: las respuestas se ordenan por fecha y, en empate, por orden de registro.
+
+    SQLite devuelve los empates por rowid aunque falte el desempate, y PostgreSQL no: por eso el
+    orden de la relación se verifica de forma estructural y no solo con datos.
+    """
+    columnas = [columna.name for columna in Ticket.respuestas.property.order_by]
+
+    assert columnas == ["creado_en", "orden"]
