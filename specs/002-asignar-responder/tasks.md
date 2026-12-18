@@ -9,4 +9,4 @@ Cada una: test, ver fallar, código, suite verde, commit (`MDA-2 T<n>: ...`).
 - [x] **T5** Consultar ticket con `responsable` y `respuestas` ordenadas (más antigua primero, empate por orden de registro). Actualiza `test_r8_consultar_ticket_existente_devuelve_todos_sus_datos` en un commit aparte y a la vista. Si D12 se confirma, el listado suma `responsable` (R9). `~2 h` `← T3`
 - [x] **T6** Errores de las rutas nuevas: ticket inexistente o ID no UUID (`404`) y motivo informado en cada rechazo de asignación y de respuesta (R10, R11). `~1 h` `← T2, T4`
 - [x] **T7** Nota de migración en el `README.md` (`ALTER TABLE` o recrear el volumen) y prueba de humo con Docker Compose y PostgreSQL: asignar, reasignar, responder y consultar. `~1 h` `← T5, T6`
-- [ ] **T8** Tachar `[x] 2 · MDA-2` en `specs/backlog.md`, correr suite y lint completos y preparar la tabla de trazabilidad `R1..R11` → test (por archivo) para el PR. `~0.5 h` `← T7`
+- [x] **T8** Tachar `[x] 2 · MDA-2` en `specs/backlog.md`, correr suite y lint completos y preparar la tabla de trazabilidad `R1..R11` → test (por archivo) para el PR. `~0.5 h` `← T7`
