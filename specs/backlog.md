@@ -5,6 +5,7 @@ El setlist: el orden de los temas. Fases chicas, en orden de implementación. Ca
 - [x] 1 · MDA-1 Crear y consultar tickets
   - Spec: [`001-tickets`](001-tickets/spec.md). El ticket nace con identificador, estado "abierto" y fecha de creación; sin nivel ni vencimientos.
 - [ ] 2 · MDA-2 Asignar y responder tickets
+  - Spec: [`002-asignar-responder`](002-asignar-responder/spec.md). Un responsable por ticket (persona, nombre libre), reasignable; asignar pasa a "en curso"; solo el responsable responde.
   - Para el spec: ¿se asigna a una persona o a un equipo? ¿La categoría define el equipo? ¿Se puede reasignar? Candidata a partir en asignar y responder.
 - [ ] 3 · MDA-3 Cerrar tickets
   - Para el spec: regla candidata, un ticket cerrado rechaza nuevas respuestas. ¿Se puede reabrir? ¿Hace falta una nota de cierre?
