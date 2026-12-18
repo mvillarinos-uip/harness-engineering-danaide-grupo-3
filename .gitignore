@@ -15,6 +15,9 @@ htmlcov/
 *.sqlite
 *.sqlite3
 
+# Credenciales de herramientas: el token del MCP va en ~/.cursor/mcp.json, nunca en el repo
+.cursor/mcp.json
+
 # Editores / SO
 .DS_Store
 Thumbs.db
