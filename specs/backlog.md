@@ -12,6 +12,7 @@ El setlist: el orden de los temas. Fases chicas, en orden de implementación. Ca
 - [ ] 4 · MDA-4 SLA por prioridad (vencimientos)
   - Para el spec: ¿SLA en horas hábiles o corridas? ¿Cuánto dura cada SLA por prioridad (baja, media, alta)? Candidata a partir en primera respuesta y resolución.
 - [ ] 5 · MDA-5 Escalar de nivel (1, 2 y 3)
+  - Spec: [`005-escalar-nivel`](005-escalar-nivel/spec.md). Todo ticket nace en nivel 1 y sube de a uno hasta el 3, sin bajar; se escala un ticket abierto o en curso; el responsable queda igual.
   - Para el spec: ¿todo ticket nace en nivel 1? ¿Se escala de a un nivel? ¿Se puede bajar de nivel? ¿Quién escala?
 - [ ] 6 · MDA-6 SLA vencido: marcar y escalar
   - Para el spec: ¿cada vencimiento escala una sola vez aunque el chequeo se repita? ¿Qué pasa si el ticket ya está en nivel 3?
