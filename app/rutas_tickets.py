@@ -9,12 +9,20 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.dependencias import obtener_sesion
-from app.esquemas import TicketCrear, TicketLeer
+from app.esquemas import ResponsableAsignar, TicketCrear, TicketLeer
 from app.modelos import Ticket
 
 router = APIRouter(prefix="/tickets", tags=["tickets"])
 
 SesionDep = Annotated[Session, Depends(obtener_sesion)]
+
+
+def _buscar_ticket(sesion: Session, ticket_id: str) -> Ticket:
+    """Devuelve el ticket con ese identificador; 404 si no existe."""
+    ticket = sesion.scalar(select(Ticket).where(Ticket.id == ticket_id))
+    if ticket is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ticket no encontrado")
+    return ticket
 
 
 @router.post("", status_code=status.HTTP_201_CREATED, response_model=TicketLeer)
@@ -43,7 +51,16 @@ def listar_tickets(sesion: SesionDep) -> list[TicketLeer]:
 @router.get("/{ticket_id}", response_model=TicketLeer)
 def consultar_ticket(ticket_id: str, sesion: SesionDep) -> TicketLeer:
     """Devuelve un ticket por su identificador; 404 si no existe."""
-    ticket = sesion.scalar(select(Ticket).where(Ticket.id == ticket_id))
-    if ticket is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ticket no encontrado")
+    return TicketLeer.model_validate(_buscar_ticket(sesion, ticket_id))
+
+
+@router.put("/{ticket_id}/responsable", response_model=TicketLeer)
+def asignar_responsable(
+    ticket_id: str, datos: ResponsableAsignar, sesion: SesionDep
+) -> TicketLeer:
+    """Asigna o reasigna el ticket a una persona y lo deja en curso."""
+    ticket = _buscar_ticket(sesion, ticket_id)
+    ticket.responsable = datos.nombre
+    ticket.estado = "en curso"
+    sesion.commit()
     return TicketLeer.model_validate(ticket)

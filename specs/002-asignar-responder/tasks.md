@@ -3,7 +3,7 @@
 Cada una: test, ver fallar, código, suite verde, commit (`MDA-2 T<n>: ...`).
 
 - [x] **T1** Modelo y esquemas: columna `responsable` en `Ticket`, tabla `Respuesta` con relación al ticket y esquemas Pydantic de nombre, entrada y salida de respuesta. Actualiza `test_modelo_ticket` (columnas esperadas) en un commit aparte y a la vista. **CRÍTICA.** `~2 h`
-- [ ] **T2** Asignar y reasignar (`PUT /tickets/{id}/responsable`): pasa a "en curso", reemplaza al responsable, acepta al mismo responsable y rechaza nombre faltante, vacío, solo espacios o de más de 100 caracteres sin tocar el ticket (R1, R2, R3). `~2 h` `← T1`
+- [x] **T2** Asignar y reasignar (`PUT /tickets/{id}/responsable`): pasa a "en curso", reemplaza al responsable, acepta al mismo responsable y rechaza nombre faltante, vacío, solo espacios o de más de 100 caracteres sin tocar el ticket (R1, R2, R3). `~2 h` `← T1`
 - [ ] **T3** Responder (`POST /tickets/{id}/respuestas`) como responsable: texto recortado, autor, fecha UTC, estado y responsable sin cambios, ignora campos del sistema (R4, R8). `~1.5 h` `← T2`
 - [ ] **T4** Rechazos al responder: texto faltante, vacío, solo espacios o de más de 1000 caracteres; ticket sin responsable; autor que no es el responsable (con y sin diferencia de mayúsculas), verificando que no persiste nada (R5, R6, R7). `~1.5 h` `← T3`
 - [ ] **T5** Consultar ticket con `responsable` y `respuestas` ordenadas (más antigua primero, empate por orden de registro). Actualiza `test_r8_consultar_ticket_existente_devuelve_todos_sus_datos` en un commit aparte y a la vista. Si D12 se confirma, el listado suma `responsable` (R9). `~2 h` `← T3`
