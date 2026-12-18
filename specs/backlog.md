@@ -26,7 +26,7 @@ El número de la historia en Jira no es el orden de trabajo. Este orden sale de 
 - **1** va primero: todo lo demás opera sobre tickets que ya existen.
 - **2** va antes que **3**: cerrar suma la regla de rechazar respuestas en tickets cerrados.
 - **4** va después de **2** y **3**: los vencimientos se miden contra la primera respuesta y el cierre.
-- **5** va después de **2**: escalar cambia quién atiende un ticket ya asignado. **4** y **5** no dependen entre sí.
+- **5** va después de **2** y **3**: escalar cambia quién atiende un ticket ya asignado y no aplica a uno cerrado. **4** y **5** no dependen entre sí.
 - **6** necesita **4** y **5**: marca lo vencido y lo escala.
 - **7** va último: lee niveles y SLA.
 

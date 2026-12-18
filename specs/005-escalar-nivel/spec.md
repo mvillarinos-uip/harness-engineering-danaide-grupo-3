@@ -43,6 +43,10 @@ Los ids son estables: no se renumeran. Cada criterio se vuelve al menos un test 
 - **R7.** SI se escala un identificador que no corresponde a ningún ticket, ENTONCES el sistema DEBE informar que el ticket no existe.
 - **R8.** SI se rechaza un escalamiento, ENTONCES el sistema DEBE informar el motivo.
 
+### El nivel no cambia solo
+
+- **R9.** CUANDO un ticket se asigna, se reasigna, recibe una respuesta o se cierra, el sistema DEBE dejar sin cambios su nivel.
+
 ## Fuera de alcance
 
 Lo que este tema no toca:
