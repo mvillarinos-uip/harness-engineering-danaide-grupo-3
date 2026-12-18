@@ -24,3 +24,4 @@ class Ticket(Base):
     descripcion: Mapped[str] = mapped_column(String(1000), nullable=False)
     estado: Mapped[str] = mapped_column(String(20), nullable=False)
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    responsable: Mapped[str | None] = mapped_column(String(100), nullable=True)
