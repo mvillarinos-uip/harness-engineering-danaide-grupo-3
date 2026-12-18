@@ -9,8 +9,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.dependencias import obtener_sesion
-from app.esquemas import ResponsableAsignar, TicketCrear, TicketLeer
-from app.modelos import Ticket
+from app.esquemas import (
+    RespuestaCrear,
+    RespuestaLeer,
+    ResponsableAsignar,
+    TicketCrear,
+    TicketLeer,
+)
+from app.modelos import Respuesta, Ticket
 
 router = APIRouter(prefix="/tickets", tags=["tickets"])
 
@@ -64,3 +70,22 @@ def asignar_responsable(
     ticket.estado = "en curso"
     sesion.commit()
     return TicketLeer.model_validate(ticket)
+
+
+@router.post(
+    "/{ticket_id}/respuestas", status_code=status.HTTP_201_CREATED, response_model=RespuestaLeer
+)
+def responder_ticket(
+    ticket_id: str, datos: RespuestaCrear, sesion: SesionDep
+) -> RespuestaLeer:
+    """Registra una respuesta del responsable, con su autor y su fecha en UTC."""
+    ticket = _buscar_ticket(sesion, ticket_id)
+    respuesta = Respuesta(
+        ticket_id=ticket.id,
+        autor=datos.autor,
+        texto=datos.texto,
+        creado_en=datetime.now(timezone.utc),
+    )
+    sesion.add(respuesta)
+    sesion.commit()
+    return RespuestaLeer.model_validate(respuesta)
