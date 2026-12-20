@@ -131,6 +131,7 @@ class TicketDetalle(TicketLeer):
     respuestas: list[RespuestaLeer]
     nota_cierre: str | None
     cerrado_en: datetime | None
+    marcas: list[MarcaSlaLeer]
 
     @field_validator("cerrado_en")
     @classmethod
