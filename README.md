@@ -61,6 +61,7 @@ los cambios.
    - Cerrar (MDA-3):
      - `curl -X POST http://localhost:8000/tickets/<id>/cierre -H "Content-Type: application/json" -d '{"autor":"Laura Gomez","nota":"Se cambio el toner"}'` responde `200` con el ticket "cerrado", su `nota_cierre` y su `cerrado_en`. Solo cierra el responsable de un ticket en curso: si no, `409`.
      - Responder o asignar el ticket cerrado responde `409`.
+   - Vencimientos (MDA-4): la creación ya devuelve `vence_primera_respuesta` y `vence_resolucion`; con prioridad `media`, 4 y 24 horas después de `creado_en`.
 4. Apagar con `docker compose down`.
 
 ### Actualizar una base que ya tenía tickets (MDA-2)
@@ -84,6 +85,12 @@ MDA-3 suma las columnas `nota_cierre` y `cerrado_en` a `tickets`, con el mismo p
 creada antes responde `500` hasta agregarlas. Para conservar los tickets:
 `docker compose exec db psql -U mesa -d mesa_ayuda -c "ALTER TABLE tickets ADD COLUMN nota_cierre VARCHAR(1000), ADD COLUMN cerrado_en TIMESTAMP WITH TIME ZONE;"`.
 Los tickets previos quedan sin cierre. Para empezar de cero, `docker compose down -v` como arriba.
+
+### Actualizar una base que ya tenía tickets (MDA-4)
+
+MDA-4 suma `vence_primera_respuesta` y `vence_resolucion` a `tickets`. Para conservar los tickets:
+`docker compose exec db psql -U mesa -d mesa_ayuda -c "ALTER TABLE tickets ADD COLUMN vence_primera_respuesta TIMESTAMP WITH TIME ZONE, ADD COLUMN vence_resolucion TIMESTAMP WITH TIME ZONE;"`.
+Los tickets previos quedan sin vencimientos (spec 004, R5): MDA-6 no los marca como vencidos.
 
 Sin Docker, con SQLite, alcanza con borrar el archivo `mesa_ayuda.db`: se recrea al arrancar. El
 proyecto no usa herramientas de migración; si el esquema vuelve a cambiar, esta sección se actualiza.
