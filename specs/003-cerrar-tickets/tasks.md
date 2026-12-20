@@ -8,4 +8,4 @@ Cada una: test, ver fallar, código, suite verde, commit (`MDA-3 T<n>: ...`).
 - [x] **T4** Ticket cerrado: rechaza respuestas y asignaciones con motivo; la consulta devuelve nota y fecha de cierre, o `null` si no está cerrado (R7, R8, R9). `~1.5 h` `← T2`
 - [x] **T5** Errores: ticket inexistente o ID no UUID (`404`) y motivo informado en cada rechazo de cierre (R10, R11). `~0.5 h` `← T3`
 - [x] **T6** Nota de migración en el `README.md` y prueba de humo (hecha con SQLite y uvicorn; con Docker Compose y PostgreSQL queda para una persona del grupo). `~0.5 h` `← T4, T5`
-- [ ] **T7** Tachar `[x] 3 · MDA-3` en `specs/backlog.md`, suite y lint completos y tabla de trazabilidad `R1..R11` → test (por archivo) para el PR. `~0.5 h` `← T6`
+- [x] **T7** Tachar `[x] 3 · MDA-3` en `specs/backlog.md`, suite y lint completos y tabla de trazabilidad `R1..R11` → test (por archivo) para el PR. `~0.5 h` `← T6`
