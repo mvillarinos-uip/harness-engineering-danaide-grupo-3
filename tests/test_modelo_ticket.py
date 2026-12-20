@@ -43,6 +43,8 @@ def test_tabla_tickets_tiene_las_columnas_del_modelo(motor) -> None:
         "responsable",
         "nota_cierre",
         "cerrado_en",
+        "vence_primera_respuesta",
+        "vence_resolucion",
     }
 
 
@@ -131,3 +133,16 @@ def test_ticket_nuevo_no_tiene_cierre(sesion: Session) -> None:
     assert recuperado is not None
     assert recuperado.nota_cierre is None
     assert recuperado.cerrado_en is None
+
+
+def test_ticket_guardado_sin_vencimientos_los_deja_nulos(sesion: Session) -> None:
+    """MDA-4 T1: un ticket guardado sin vencimientos (anterior a la fase) los tiene nulos."""
+    ticket = _ticket()
+    sesion.add(ticket)
+    sesion.commit()
+    sesion.expire_all()
+
+    recuperado = sesion.scalar(select(Ticket).where(Ticket.id == ticket.id))
+
+    assert recuperado.vence_primera_respuesta is None
+    assert recuperado.vence_resolucion is None
