@@ -38,7 +38,7 @@ Los ids son estables: no se renumeran. Cada criterio se vuelve al menos un test 
 
 ### Escalar
 
-- **R6.** CUANDO un ticket en nivel 1 o 2 recibe una marca, el sistema DEBE subirlo un nivel, con la misma regla que el escalamiento de MDA-5.
+- **R6.** CUANDO un ticket en nivel 1 o 2 recibe una marca, el sistema DEBE subirlo un nivel por esa marca, con la misma regla que el escalamiento de MDA-5.
 - **R7.** CUANDO un ticket en nivel 3 recibe una marca, el sistema DEBE dejarlo en nivel 3 con la marca registrada.
 - **R8.** CUANDO se vuelve a verificar un ticket que ya tiene la marca de un SLA, el sistema DEBE dejar sin cambios esa marca y su nivel.
 
@@ -61,5 +61,5 @@ Los ids son estables: no se renumeran. Cada criterio se vuelve al menos un test 
 ## Preguntas abiertas
 
 - Si el sistema deja de verificar un rato, ¿con qué fecha y hora se marca al volver: la del vencimiento o la de la detección? Propuesta: la de la detección, porque la del vencimiento ya está en el ticket; la marca registra cuándo el sistema se enteró.
-- Si vencen los dos SLA de un ticket, ¿sube un nivel por cada uno (hasta dos) o una sola vez? Propuesta: uno por cada marca. **La decide el grupo.**
-- En nivel 3, ¿el ticket queda marcado sin otro escalamiento (propuesta del criterio sobre nivel 3)? **Decisión de negocio: la firma el grupo.**
+
+Decisiones del grupo (2026-12-20): en nivel 3 el ticket queda marcado, sin otro escalamiento (R7); si vencen los dos SLA, sube un nivel por cada marca (R6).

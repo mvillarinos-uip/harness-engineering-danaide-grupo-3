@@ -16,8 +16,8 @@ Una función de dominio, `verificar_vencidos(sesion, ahora)` en `app/vencidos.py
 | D6 | «Respondido a tiempo»: la primera respuesta tiene `creado_en` ≤ vencimiento. «Cerrado a tiempo»: `cerrado_en` ≤ vencimiento | Mirar solo el estado actual | Si la verificación se atrasa, una respuesta posterior al vencimiento no borra el incumplimiento | R3 R4 |
 | D7 | `marcado_en` = hora de la detección (`ahora`) | La hora del vencimiento | Propuesta del spec: el vencimiento ya está en el ticket | R9 |
 | D8 | `GET /tickets/vencidos`: tickets con al menos una marca, de la marca más vieja a la más nueva, con marcas y nivel | Filtro en `GET /tickets` | Una ruta con un solo propósito; `GET /tickets` queda igual. Se declara antes de `/{ticket_id}` | R10 |
-| D9 | Nivel 3: la marca se registra con `nivel_antes` = `nivel_despues` = 3 | Rechazar o lanzar error | R7 (pendiente de la firma del grupo) | R7 |
-| D10 | Una escalación por marca: dos SLA vencidos suben dos niveles | Una sola por ticket | Pendiente de la firma del grupo | R6 |
+| D9 | Nivel 3: la marca se registra con `nivel_antes` = `nivel_despues` = 3 | Rechazar o lanzar error | R7, decidido por el grupo | R7 |
+| D10 | Una escalación por marca: dos SLA vencidos suben dos niveles | Una sola por ticket | Decidido por el grupo | R6 |
 
 ## Lo que el spec no nombra
 
