@@ -73,6 +73,15 @@ class RespuestaCrear(BaseModel):
     texto: str = Field(min_length=1, max_length=1000)
 
 
+class CierreCrear(BaseModel):
+    """Datos para cerrar un ticket: quién lo cierra y la nota de cierre."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    autor: str = Field(min_length=1, max_length=100)
+    nota: str = Field(min_length=1, max_length=1000)
+
+
 class RespuestaLeer(BaseModel):
     """Respuesta tal como se devuelve por la API."""
 
