@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.dependencias import obtener_sesion
 from app.esquemas import (
+    CierreCrear,
     RespuestaCrear,
     RespuestaLeer,
     ResponsableAsignar,
@@ -103,3 +104,27 @@ def responder_ticket(
     sesion.add(respuesta)
     sesion.commit()
     return RespuestaLeer.model_validate(respuesta)
+
+
+@router.post("/{ticket_id}/cierre", response_model=TicketDetalle)
+def cerrar_ticket(ticket_id: str, datos: CierreCrear, sesion: SesionDep) -> TicketDetalle:
+    """Cierra un ticket en curso con la nota de su responsable y la fecha de cierre en UTC.
+
+    Se rechaza con 409 si el ticket no está en curso o si quien cierra no es el responsable.
+    """
+    ticket = _buscar_ticket(sesion, ticket_id)
+    if ticket.estado != "en curso":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Solo se cierra un ticket en curso; este está {ticket.estado}",
+        )
+    if datos.autor.casefold() != (ticket.responsable or "").casefold():
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Solo el responsable del ticket puede cerrarlo",
+        )
+    ticket.estado = "cerrado"
+    ticket.nota_cierre = datos.nota
+    ticket.cerrado_en = datetime.now(timezone.utc)
+    sesion.commit()
+    return TicketDetalle.model_validate(ticket)
