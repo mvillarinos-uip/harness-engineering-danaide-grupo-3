@@ -58,6 +58,9 @@ los cambios.
      - `curl -X PUT http://localhost:8000/tickets/<id>/responsable -H "Content-Type: application/json" -d '{"nombre":"Laura Gomez"}'` responde `200` y deja el ticket "en curso".
      - `curl -X POST http://localhost:8000/tickets/<id>/respuestas -H "Content-Type: application/json" -d '{"autor":"Laura Gomez","texto":"Ya lo revisamos"}'` responde `201`. Solo puede responder el responsable: otro autor, o un ticket sin responsable, responde `409`.
      - `curl http://localhost:8000/tickets/<id>` devuelve el ticket con su `responsable` y sus `respuestas`.
+   - Cerrar (MDA-3):
+     - `curl -X POST http://localhost:8000/tickets/<id>/cierre -H "Content-Type: application/json" -d '{"autor":"Laura Gomez","nota":"Se cambio el toner"}'` responde `200` con el ticket "cerrado", su `nota_cierre` y su `cerrado_en`. Solo cierra el responsable de un ticket en curso: si no, `409`.
+     - Responder o asignar el ticket cerrado responde `409`.
 4. Apagar con `docker compose down`.
 
 ### Actualizar una base que ya tenía tickets (MDA-2)
@@ -74,6 +77,13 @@ exist`); solo `/salud` sigue respondiendo. Hay dos salidas:
   Los tickets previos quedan sin responsable.
 - **Empezar de cero** (los datos son sintéticos): `docker compose down -v` borra el volumen con
   todos los tickets, y `docker compose up --build -d` crea la base completa.
+
+### Actualizar una base que ya tenía tickets (MDA-3)
+
+MDA-3 suma las columnas `nota_cierre` y `cerrado_en` a `tickets`, con el mismo problema: una base
+creada antes responde `500` hasta agregarlas. Para conservar los tickets:
+`docker compose exec db psql -U mesa -d mesa_ayuda -c "ALTER TABLE tickets ADD COLUMN nota_cierre VARCHAR(1000), ADD COLUMN cerrado_en TIMESTAMP WITH TIME ZONE;"`.
+Los tickets previos quedan sin cierre. Para empezar de cero, `docker compose down -v` como arriba.
 
 Sin Docker, con SQLite, alcanza con borrar el archivo `mesa_ayuda.db`: se recrea al arrancar. El
 proyecto no usa herramientas de migración; si el esquema vuelve a cambiar, esta sección se actualiza.

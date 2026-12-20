@@ -46,6 +46,8 @@ def test_r8_consultar_ticket_existente_devuelve_todos_sus_datos(
         "creado_en": "2026-12-04T15:30:00Z",
         "responsable": None,
         "respuestas": [],
+        "nota_cierre": None,
+        "cerrado_en": None,
     }
 
 
