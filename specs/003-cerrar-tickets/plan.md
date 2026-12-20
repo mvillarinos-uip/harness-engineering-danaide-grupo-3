@@ -23,7 +23,7 @@ Un endpoint nuevo sobre el router de tickets: `POST /tickets/{ticket_id}/cierre`
 |----|-----------|--------|
 | D9 | No se reabre (propuesta del spec) | Ninguna ruta de reapertura |
 | D10 | No hace falta una respuesta previa para cerrar | Un test con prefijo `test_r1_` cierra un ticket sin respuestas |
-| D11 | `GET /tickets` incluye `nota_cierre` y `cerrado_en` | Cambia el esquema del listado; sin criterio propio. Si el equipo prefiere dejarlo como está, se saca de `T4` |
+| D11 | `GET /tickets` queda como está, sin datos de cierre, igual que MDA-2 dejó el listado sin responsable | Sin criterio propio; si el equipo lo quiere, es un cambio chico del esquema del listado |
 
 ## Lo que el spec no nombra
 
