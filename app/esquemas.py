@@ -103,3 +103,11 @@ class TicketDetalle(TicketLeer):
 
     responsable: str | None
     respuestas: list[RespuestaLeer]
+    nota_cierre: str | None
+    cerrado_en: datetime | None
+
+    @field_validator("cerrado_en")
+    @classmethod
+    def _cierre_en_utc(cls, valor: datetime | None) -> datetime | None:
+        """Devuelve la fecha de cierre en UTC, o None si el ticket no está cerrado."""
+        return None if valor is None else _a_utc(valor)
