@@ -19,6 +19,7 @@ from app.esquemas import (
     TicketLeer,
 )
 from app.modelos import Respuesta, Ticket
+from app.niveles import EscalamientoRechazado, escalar
 from app.sla import vencimientos
 
 router = APIRouter(prefix="/tickets", tags=["tickets"])
@@ -142,5 +143,17 @@ def cerrar_ticket(ticket_id: str, datos: CierreCrear, sesion: SesionDep) -> Tick
     ticket.estado = "cerrado"
     ticket.nota_cierre = datos.nota
     ticket.cerrado_en = datetime.now(timezone.utc)
+    sesion.commit()
+    return TicketDetalle.model_validate(ticket)
+
+
+@router.post("/{ticket_id}/escalamiento", response_model=TicketDetalle)
+def escalar_ticket(ticket_id: str, sesion: SesionDep) -> TicketDetalle:
+    """Sube el ticket un nivel; 409 con el motivo si está cerrado o ya en nivel 3."""
+    ticket = _buscar_ticket(sesion, ticket_id)
+    try:
+        escalar(ticket)
+    except EscalamientoRechazado as rechazo:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(rechazo)) from rechazo
     sesion.commit()
     return TicketDetalle.model_validate(ticket)
