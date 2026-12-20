@@ -9,16 +9,15 @@ carpeta del grupo. Se aprueba con el caso (MDA-6 del spec al merge), este docume
 - **PR de MDA-6:** _(completar cuando se abra)_
 - **Tabla de trazabilidad:** en la descripción del PR de MDA-6 y en `specs/006-sla-vencido/tasks.md`.
 - **Checklist:** [`docs/checklist-harness-seguro.md`](checklist-harness-seguro.md), con su columna «Dónde está».
-- **Integrantes** _(completar nombre y apellido)_:
+- **Integrantes:**
 
-| Integrante | Usuario de GitHub |
-|---|---|
-| | `mvillarinos-uip` (dueño del fork) |
-| | `epaolini-uip` |
-| | `lsuarez` / `lsuarez-uip` |
-| Hernán Escudero | |
-| Ramiro Savoie | |
-| | `emmelit` |
+| Integrante |
+|---|
+| Lucas Suárez |
+| Manuel Villarinos (dueño del fork) |
+| Joan Manuel Defelippe |
+| Melina Litvin |
+| Ezequiel Paolini |
 
 ### PR del recorrido
 
