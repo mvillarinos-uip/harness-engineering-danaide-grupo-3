@@ -19,6 +19,7 @@ from app.esquemas import (
     TicketLeer,
 )
 from app.modelos import Respuesta, Ticket
+from app.sla import vencimientos
 
 router = APIRouter(prefix="/tickets", tags=["tickets"])
 
@@ -45,11 +46,15 @@ def _rechazar_si_esta_cerrado(ticket: Ticket, accion: str) -> None:
 @router.post("", status_code=status.HTTP_201_CREATED, response_model=TicketLeer)
 def crear_ticket(datos: TicketCrear, sesion: SesionDep) -> TicketLeer:
     """Crea un ticket abierto con identificador UUID4 y fecha de creación en UTC."""
+    creado_en = datetime.now(timezone.utc)
+    vence_primera_respuesta, vence_resolucion = vencimientos(datos.prioridad, creado_en)
     ticket = Ticket(
         **datos.model_dump(),
         id=str(uuid4()),
         estado="abierto",
-        creado_en=datetime.now(timezone.utc),
+        creado_en=creado_en,
+        vence_primera_respuesta=vence_primera_respuesta,
+        vence_resolucion=vence_resolucion,
     )
     sesion.add(ticket)
     sesion.commit()

@@ -48,6 +48,8 @@ def test_r8_consultar_ticket_existente_devuelve_todos_sus_datos(
         "respuestas": [],
         "nota_cierre": None,
         "cerrado_en": None,
+        "vence_primera_respuesta": None,
+        "vence_resolucion": None,
     }
 
 
