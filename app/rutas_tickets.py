@@ -33,6 +33,15 @@ def _buscar_ticket(sesion: Session, ticket_id: str) -> Ticket:
     return ticket
 
 
+def _rechazar_si_esta_cerrado(ticket: Ticket, accion: str) -> None:
+    """Un ticket cerrado no admite cambios: 409 con el motivo."""
+    if ticket.estado == "cerrado":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"El ticket está cerrado: no se puede {accion}",
+        )
+
+
 @router.post("", status_code=status.HTTP_201_CREATED, response_model=TicketLeer)
 def crear_ticket(datos: TicketCrear, sesion: SesionDep) -> TicketLeer:
     """Crea un ticket abierto con identificador UUID4 y fecha de creación en UTC."""
@@ -68,6 +77,7 @@ def asignar_responsable(
 ) -> TicketDetalle:
     """Asigna o reasigna el ticket a una persona y lo deja en curso."""
     ticket = _buscar_ticket(sesion, ticket_id)
+    _rechazar_si_esta_cerrado(ticket, "asignar")
     ticket.responsable = datos.nombre
     ticket.estado = "en curso"
     sesion.commit()
@@ -85,6 +95,7 @@ def responder_ticket(
     Se rechaza con 409 si el ticket no tiene responsable o si el autor no es el responsable.
     """
     ticket = _buscar_ticket(sesion, ticket_id)
+    _rechazar_si_esta_cerrado(ticket, "responder")
     if ticket.responsable is None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
