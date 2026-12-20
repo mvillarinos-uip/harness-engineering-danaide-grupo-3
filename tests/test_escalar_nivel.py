@@ -122,3 +122,21 @@ def test_r8_cada_rechazo_informa_su_motivo(cliente: TestClient, sesion: Session)
     assert "nivel 3" in motivo_nivel
     assert "cerrado" in motivo_cerrado
 
+
+def test_r9_asignar_reasignar_responder_y_cerrar_no_cambian_el_nivel(
+    cliente: TestClient, sesion: Session
+) -> None:
+    """R9: el nivel no cambia solo."""
+    ticket = _ticket_en_nivel(sesion, 2, estado="abierto", responsable=None)
+    base = f"/tickets/{ticket.id}"
+
+    pasos = [
+        cliente.put(f"{base}/responsable", json={"nombre": "Pedro Ruiz"}),
+        cliente.put(f"{base}/responsable", json={"nombre": RESPONSABLE}),
+        cliente.post(f"{base}/respuestas", json={"autor": RESPONSABLE, "texto": "Lo reviso"}),
+        cerrar(cliente, ticket.id, {"autor": RESPONSABLE, "nota": "Resuelto"}),
+    ]
+
+    for paso in pasos:
+        assert paso.status_code in (200, 201)
+        assert cliente.get(base).json()["nivel"] == 2
