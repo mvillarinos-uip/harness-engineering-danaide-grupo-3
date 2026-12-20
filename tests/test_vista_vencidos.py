@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.vencidos import verificar_vencidos
-from tests.apoyo_vencidos import VENCE_RESPUESTA, ticket_alta
+from tests.apoyo_vencidos import VENCE_RESOLUCION, VENCE_RESPUESTA, responder, ticket_alta
 
 UN_MINUTO = timedelta(minutes=1)
 
@@ -33,3 +33,37 @@ def test_r9_un_ticket_sin_vencer_devuelve_marcas_vacias(cliente: TestClient, ses
 
     assert cliente.get(f"/tickets/{ticket.id}").json()["marcas"] == []
 
+
+def test_r10_operaciones_ve_solo_los_tickets_marcados(cliente: TestClient, sesion: Session) -> None:
+    """R10: la vista de vencidos trae los tickets con alguna marca, con sus marcas y su nivel."""
+    vencido = ticket_alta(sesion)
+    a_tiempo = ticket_alta(sesion)
+    responder(sesion, a_tiempo, VENCE_RESPUESTA - UN_MINUTO)
+    verificar_vencidos(sesion, VENCE_RESPUESTA + UN_MINUTO)
+
+    respuesta = cliente.get("/tickets/vencidos")
+
+    assert respuesta.status_code == 200
+    [ticket] = respuesta.json()
+    assert ticket["id"] == vencido.id
+    assert ticket["nivel"] == 2
+    assert [m["sla"] for m in ticket["marcas"]] == ["primera_respuesta"]
+
+
+def test_r10_la_vista_muestra_cual_sla_vencio_en_cada_ticket(
+    cliente: TestClient, sesion: Session
+) -> None:
+    """R10: un ticket con los dos SLA vencidos aparece una vez, con sus dos marcas."""
+    ticket_alta(sesion)
+    verificar_vencidos(sesion, VENCE_RESPUESTA + UN_MINUTO)
+    verificar_vencidos(sesion, VENCE_RESOLUCION + UN_MINUTO)
+
+    [ticket] = cliente.get("/tickets/vencidos").json()
+
+    assert [m["sla"] for m in ticket["marcas"]] == ["primera_respuesta", "resolucion"]
+
+
+def test_r10_sin_vencidos_la_vista_esta_vacia(cliente: TestClient, sesion: Session) -> None:
+    ticket_alta(sesion)
+
+    assert cliente.get("/tickets/vencidos").json() == []
