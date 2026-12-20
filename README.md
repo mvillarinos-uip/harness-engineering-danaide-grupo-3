@@ -62,6 +62,7 @@ los cambios.
      - `curl -X POST http://localhost:8000/tickets/<id>/cierre -H "Content-Type: application/json" -d '{"autor":"Laura Gomez","nota":"Se cambio el toner"}'` responde `200` con el ticket "cerrado", su `nota_cierre` y su `cerrado_en`. Solo cierra el responsable de un ticket en curso: si no, `409`.
      - Responder o asignar el ticket cerrado responde `409`.
    - Escalar (MDA-5): `curl -X POST http://localhost:8000/tickets/<id>/escalamiento` sube el ticket un nivel (de 1 a 2 y de 2 a 3); en nivel 3 o cerrado responde `409`.
+   - SLA vencido (MDA-6): el servicio `verificador` revisa cada minuto. `docker compose logs verificador` muestra «SLA vencidos marcados» cuando marca algo; `curl http://localhost:8000/tickets/vencidos` lista los tickets marcados, con cada marca (`primera_respuesta` o `resolucion`), cuándo se marcó y los niveles antes y después. Para verlo sin esperar una hora, crear un ticket de prioridad `alta` y adelantar su vencimiento en la base: `docker compose exec db psql -U mesa -d mesa_ayuda -c "UPDATE tickets SET vence_primera_respuesta = now() - interval '1 minute' WHERE id = '<id>';"`.
    - Vencimientos (MDA-4): la creación ya devuelve `vence_primera_respuesta` y `vence_resolucion`; con prioridad `media`, 4 y 24 horas después de `creado_en`.
 4. Apagar con `docker compose down`.
 
@@ -97,6 +98,8 @@ Los tickets previos quedan sin vencimientos (spec 004, R5): MDA-6 no los marca c
 
 MDA-5 suma `nivel` a `tickets`. Para conservar los tickets (quedan en nivel 1):
 `docker compose exec db psql -U mesa -d mesa_ayuda -c "ALTER TABLE tickets ADD COLUMN nivel INTEGER NOT NULL DEFAULT 1;"`.
+
+MDA-6 suma la tabla `marcas_sla`, que se crea sola al arrancar: no hace falta `ALTER TABLE`.
 
 Sin Docker, con SQLite, alcanza con borrar el archivo `mesa_ayuda.db`: se recrea al arrancar. El
 proyecto no usa herramientas de migración; si el esquema vuelve a cambiar, esta sección se actualiza.

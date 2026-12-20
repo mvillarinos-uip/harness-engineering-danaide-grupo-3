@@ -16,7 +16,8 @@ El setlist: el orden de los temas. Fases chicas, en orden de implementación. Ca
 - [x] 5 · MDA-5 Escalar de nivel (1, 2 y 3)
   - Spec: [`005-escalar-nivel`](005-escalar-nivel/spec.md). Todo ticket nace en nivel 1 y sube de a uno hasta el 3, sin bajar; se escala un ticket abierto o en curso; el responsable queda igual.
   - Para el spec: ¿todo ticket nace en nivel 1? ¿Se escala de a un nivel? ¿Se puede bajar de nivel? ¿Quién escala?
-- [ ] 6 · MDA-6 SLA vencido: marcar y escalar
+- [x] 6 · MDA-6 SLA vencido: marcar y escalar
+  - Spec: [`006-sla-vencido`](006-sla-vencido/spec.md). El sistema marca solo el SLA vencido (primera respuesta o resolución), escala con la regla de MDA-5 y Operaciones ve los vencidos.
   - Para el spec: ¿cada vencimiento escala una sola vez aunque el chequeo se repita? ¿Qué pasa si el ticket ya está en nivel 3?
 - [ ] 7 · MDA-7 Reportes para operaciones
   - Para el spec: ¿"abiertos por nivel" es la foto de hoy o también historial? ¿El cumplimiento de SLA se mide sobre qué período? Candidata a partir en dos reportes.

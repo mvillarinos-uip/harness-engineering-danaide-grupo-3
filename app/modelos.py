@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String
+from sqlalchemy import DateTime, ForeignKey, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -42,6 +42,10 @@ class Ticket(Base):
         back_populates="ticket",
         order_by="[Respuesta.creado_en, Respuesta.orden]",
     )
+    marcas: Mapped[list["MarcaSla"]] = relationship(
+        back_populates="ticket",
+        order_by="[MarcaSla.marcado_en, MarcaSla.orden]",
+    )
 
 
 class Respuesta(Base):
@@ -58,3 +62,19 @@ class Respuesta(Base):
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
     ticket: Mapped[Ticket] = relationship(back_populates="respuestas")
+
+
+class MarcaSla(Base):
+    """Constancia de que venció un SLA del ticket (spec 006): cuál, cuándo se marcó y los niveles."""
+
+    __tablename__ = "marcas_sla"
+    __table_args__ = (UniqueConstraint("ticket_id", "sla", name="una_marca_por_sla"),)
+
+    orden: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    ticket_id: Mapped[str] = mapped_column(String(36), ForeignKey("tickets.id"), nullable=False)
+    sla: Mapped[str] = mapped_column(String(20), nullable=False)
+    marcado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    nivel_antes: Mapped[int] = mapped_column(Integer, nullable=False)
+    nivel_despues: Mapped[int] = mapped_column(Integer, nullable=False)
+
+    ticket: Mapped[Ticket] = relationship(back_populates="marcas")

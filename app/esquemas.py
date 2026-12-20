@@ -107,6 +107,23 @@ class RespuestaLeer(BaseModel):
         return _a_utc(valor)
 
 
+class MarcaSlaLeer(BaseModel):
+    """Marca de SLA vencido tal como se devuelve por la API."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    sla: str
+    marcado_en: datetime
+    nivel_antes: int
+    nivel_despues: int
+
+    @field_validator("marcado_en")
+    @classmethod
+    def _en_utc(cls, valor: datetime) -> datetime:
+        """Devuelve la fecha en UTC; SQLite puede devolverla sin zona horaria."""
+        return _a_utc(valor)
+
+
 class TicketDetalle(TicketLeer):
     """Ticket con su responsable y sus respuestas, de la más antigua a la más reciente."""
 
@@ -114,6 +131,7 @@ class TicketDetalle(TicketLeer):
     respuestas: list[RespuestaLeer]
     nota_cierre: str | None
     cerrado_en: datetime | None
+    marcas: list[MarcaSlaLeer]
 
     @field_validator("cerrado_en")
     @classmethod
