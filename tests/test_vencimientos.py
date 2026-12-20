@@ -70,3 +70,50 @@ def test_r3_los_vencimientos_se_expresan_en_utc(cliente: TestClient) -> None:
     for campo in ("vence_primera_respuesta", "vence_resolucion"):
         assert _fecha(ticket[campo]).utcoffset() == timedelta(0)
         assert ticket[campo].endswith("Z") or ticket[campo].endswith("+00:00")
+
+
+def test_r4_asignar_reasignar_responder_y_cerrar_no_cambian_los_vencimientos(
+    cliente: TestClient,
+) -> None:
+    """R4: ninguna acción posterior a la creación cambia los vencimientos."""
+    ticket = _crear(cliente, "alta")
+    esperados = (ticket["vence_primera_respuesta"], ticket["vence_resolucion"])
+    base = f"/tickets/{ticket['id']}"
+
+    pasos = [
+        cliente.put(f"{base}/responsable", json={"nombre": "Pedro Ruiz"}),
+        cliente.put(f"{base}/responsable", json={"nombre": RESPONSABLE}),
+        cliente.post(f"{base}/respuestas", json={"autor": RESPONSABLE, "texto": "Lo reviso"}),
+        cerrar(cliente, ticket["id"], {"autor": RESPONSABLE, "nota": "Resuelto"}),
+    ]
+
+    for paso in pasos:
+        assert paso.status_code in (200, 201)
+        consultado = cliente.get(base).json()
+        assert (consultado["vence_primera_respuesta"], consultado["vence_resolucion"]) == esperados
+
+
+def test_r5_la_creacion_la_consulta_y_el_listado_devuelven_los_vencimientos(
+    cliente: TestClient,
+) -> None:
+    """R5: el ticket se devuelve con sus dos vencimientos al crearlo, consultarlo y listarlo."""
+    creado = _crear(cliente, "baja")
+
+    consultado = cliente.get(f"/tickets/{creado['id']}").json()
+    listado = cliente.get("/tickets").json()[0]
+
+    for ticket in (consultado, listado):
+        assert ticket["vence_primera_respuesta"] == creado["vence_primera_respuesta"]
+        assert ticket["vence_resolucion"] == creado["vence_resolucion"]
+
+
+def test_r5_un_ticket_previo_a_la_fase_se_devuelve_sin_vencimientos(
+    cliente: TestClient, sesion: Session
+) -> None:
+    """R5: un ticket creado antes de MDA-4 se devuelve con los vencimientos en null."""
+    previo = crear_ticket(sesion)
+
+    consultado = cliente.get(f"/tickets/{previo.id}").json()
+
+    assert consultado["vence_primera_respuesta"] is None
+    assert consultado["vence_resolucion"] is None
