@@ -73,3 +73,35 @@ def test_r3_una_respuesta_tardia_no_evita_la_marca(sesion: Session) -> None:
     verificar_vencidos(sesion, VENCE_RESPUESTA + 5 * UN_MINUTO)
 
     assert slas_marcados(sesion, ticket) == ["primera_respuesta"]
+
+
+# T3 · Resolución
+
+def test_r2_marca_la_resolucion_vencida(sesion: Session) -> None:
+    """R2: pasado el vencimiento de resolución sin cerrar, el ticket queda marcado."""
+    ticket = ticket_alta(sesion)
+    responder(sesion, ticket, VENCE_RESPUESTA - UN_MINUTO)
+
+    verificar_vencidos(sesion, VENCE_RESOLUCION + UN_MINUTO)
+
+    assert slas_marcados(sesion, ticket) == ["resolucion"]
+
+
+def test_r2_si_vencen_los_dos_se_marcan_los_dos(sesion: Session) -> None:
+    """R2: un ticket puede tener las dos marcas."""
+    ticket = ticket_alta(sesion)
+
+    verificar_vencidos(sesion, VENCE_RESOLUCION + UN_MINUTO)
+
+    assert sorted(slas_marcados(sesion, ticket)) == ["primera_respuesta", "resolucion"]
+
+
+def test_r4_cerrado_antes_del_vencimiento_no_se_marca(sesion: Session) -> None:
+    """R4: un ticket cerrado a tiempo no recibe marca de resolución."""
+    ticket = ticket_alta(sesion)
+    responder(sesion, ticket, VENCE_RESPUESTA - UN_MINUTO)
+    cerrar_en(sesion, ticket, VENCE_RESOLUCION - UN_MINUTO)
+
+    verificar_vencidos(sesion, VENCE_RESOLUCION + UN_MINUTO)
+
+    assert slas_marcados(sesion, ticket) == []
