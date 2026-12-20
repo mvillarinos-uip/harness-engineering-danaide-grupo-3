@@ -105,3 +105,52 @@ def test_r4_cerrado_antes_del_vencimiento_no_se_marca(sesion: Session) -> None:
     verificar_vencidos(sesion, VENCE_RESOLUCION + UN_MINUTO)
 
     assert slas_marcados(sesion, ticket) == []
+
+
+# T4 · Escalar
+
+def _marca(sesion: Session, ticket, sla: str):
+    sesion.expire_all()
+    return next(m for m in ticket.marcas if m.sla == sla)
+
+
+def test_r6_la_marca_escala_de_1_a_2(sesion: Session) -> None:
+    """R6: un ticket en nivel 1 sube a 2 al marcarse, y la marca guarda los dos niveles."""
+    ticket = ticket_alta(sesion, nivel=1)
+
+    verificar_vencidos(sesion, VENCE_RESPUESTA + UN_MINUTO)
+
+    marca = _marca(sesion, ticket, "primera_respuesta")
+    assert ticket.nivel == 2
+    assert (marca.nivel_antes, marca.nivel_despues) == (1, 2)
+
+
+def test_r6_la_marca_escala_de_2_a_3(sesion: Session) -> None:
+    """R6: un ticket en nivel 2 sube a 3."""
+    ticket = ticket_alta(sesion, nivel=2)
+
+    verificar_vencidos(sesion, VENCE_RESPUESTA + UN_MINUTO)
+
+    assert ticket.nivel == 3
+
+
+def test_r6_cada_sla_vencido_escala_una_vez(sesion: Session) -> None:
+    """R6 (D10 del plan): primera respuesta vencida 1→2 y, después, resolución vencida 2→3."""
+    ticket = ticket_alta(sesion, nivel=1)
+
+    verificar_vencidos(sesion, VENCE_RESPUESTA + UN_MINUTO)
+    verificar_vencidos(sesion, VENCE_RESOLUCION + UN_MINUTO)
+
+    assert ticket.nivel == 3
+    assert (_marca(sesion, ticket, "resolucion").nivel_antes, ticket.nivel) == (2, 3)
+
+
+def test_r6_el_responsable_y_el_estado_no_cambian_al_escalar(sesion: Session) -> None:
+    """R6: se escala con la regla de MDA-5, que solo cambia el nivel."""
+    ticket = ticket_alta(sesion)
+
+    verificar_vencidos(sesion, VENCE_RESPUESTA + UN_MINUTO)
+
+    sesion.expire_all()
+    assert (ticket.estado, ticket.responsable) == ("en curso", "Laura Gómez")
+

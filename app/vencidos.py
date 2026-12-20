@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.esquemas import _a_utc
 from app.modelos import MarcaSla, Ticket
+from app.niveles import NIVEL_MAXIMO, escalar
 
 PRIMERA_RESPUESTA = "primera_respuesta"
 RESOLUCION = "resolucion"
@@ -43,12 +44,15 @@ def verificar_vencidos(sesion: Session, ahora: datetime) -> int:
         ):
             if sla in marcados or not vencido(ticket, ahora):
                 continue
+            nivel_antes = ticket.nivel
+            if ticket.nivel < NIVEL_MAXIMO:  # en nivel 3 se marca sin escalar (R7)
+                escalar(ticket)
             sesion.add(
                 MarcaSla(
                     ticket_id=ticket.id,
                     sla=sla,
                     marcado_en=ahora,
-                    nivel_antes=ticket.nivel,
+                    nivel_antes=nivel_antes,
                     nivel_despues=ticket.nivel,
                 )
             )
