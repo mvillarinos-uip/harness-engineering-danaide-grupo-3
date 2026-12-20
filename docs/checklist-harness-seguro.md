@@ -8,7 +8,7 @@ una configuración del fork. Si un control solo está escrito en el `AGENTS.md`,
 decirlo así en «Cómo lo resolvemos». La columna **Capa** dice en cuál vive el control: regla, hook, gate o
 persona. Lo que falta no se tapa: queda en «Pendiente», con quién.
 
-Estado al 2026-12-16. Los hooks se probaron con eventos sintéticos y con sus tests, **no dentro de
+Estado al 2026-12-20, con MDA-6 terminada en su rama (PR #15). Los hooks se probaron con eventos sintéticos y con sus tests, **no dentro de
 Cursor**: antes de confiar en uno, confirmarlo en Customize, Hooks, Execution Log. Los gates se
 corrieron en la máquina y en un contenedor `python:3.12-slim`, **no en GitHub Actions**.
 
@@ -38,6 +38,8 @@ corrieron en la máquina y en un contenedor `python:3.12-slim`, **no en GitHub A
 | 9 | Acordar los gates en la constitución: `constitution.md` (Calidad) dice que todavía no hay gates automáticos acordados y que no se agregan hasta acordarlos. Mergear este PR implica ese acuerdo: actualizar esa línea en el mismo PR o justo después. | El equipo, en la revisión de este PR |
 | 10 | Los tests de los hooks, los gates y la eval (`python -m pytest -q evals/tests gates/tests .cursor/hooks/tests`) no corren en el CI, y uno de los del kit falla en Linux: usa una ruta de Windows en el test del hook `contexto`. Hoy se corren a mano. | A asignar en la revisión del PR |
 | 11 | Probar los hooks dentro de Cursor (payload real de los eventos, matcher `Write`, Execution Log). El hook `tests_sin_skip` lee el evento como `spec_primero`; si Cursor usa otros nombres de campo, deja pasar todo en silencio. | A asignar en la revisión del PR |
+| 12 | El gate de trazabilidad vincula los tests por número de criterio, no por fase: con seis fases, un `test_r3_` de cualquiera cubre el R3 de todas, así que una fase tachada sin tests propios pasaría en verde. Mitigación actual: cada fase pone sus tests en archivos propios y su PR lleva la tabla criterio → test por archivo (la de MDA-6 está en `specs/006-sla-vencido/tasks.md`). Arreglo de fondo: que el gate exija el prefijo de la fase o lea los archivos que nombra `tasks.md`. | El equipo |
+| 13 | El servicio `verificador` de MDA-6 escala tickets sin intervención humana. Es la regla del spec (R5, R6) y usa la misma función que el escalamiento manual, pero no hay un interruptor para apagarlo sin bajar el servicio. | El equipo, si el negocio lo pide |
 
 La lente de la ISO/IEC 42001 ayuda a ordenar los controles. El checklist es de buenas prácticas:
 queda fuera la política de IA o la auditoría.
