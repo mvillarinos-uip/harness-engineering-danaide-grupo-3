@@ -154,3 +154,15 @@ def test_r6_el_responsable_y_el_estado_no_cambian_al_escalar(sesion: Session) ->
     sesion.expire_all()
     assert (ticket.estado, ticket.responsable) == ("en curso", "Laura Gómez")
 
+
+# T5 · Nivel 3
+
+def test_r7_en_nivel_3_se_marca_y_queda_en_nivel_3(sesion: Session) -> None:
+    """R7: un ticket en nivel 3 recibe la marca y no sube."""
+    ticket = ticket_alta(sesion, nivel=3)
+
+    verificar_vencidos(sesion, VENCE_RESPUESTA + UN_MINUTO)
+
+    marca = _marca(sesion, ticket, "primera_respuesta")
+    assert ticket.nivel == 3
+    assert (marca.nivel_antes, marca.nivel_despues) == (3, 3)
