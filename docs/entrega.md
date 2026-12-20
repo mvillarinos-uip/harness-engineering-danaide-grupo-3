@@ -6,7 +6,7 @@ carpeta del grupo. Se aprueba con el caso (MDA-6 del spec al merge), este docume
 ## Fork, PR e integrantes
 
 - **Fork:** https://github.com/mvillarinos-uip/harness-engineering-danaide-grupo-3
-- **PR de MDA-6:** _(completar cuando se abra)_
+- **PR de MDA-6:** [#15](https://github.com/mvillarinos-uip/harness-engineering-danaide-grupo-3/pull/15)
 - **Tabla de trazabilidad:** en la descripción del PR de MDA-6 y en `specs/006-sla-vencido/tasks.md`.
 - **Checklist:** [`docs/checklist-harness-seguro.md`](checklist-harness-seguro.md), con su columna «Dónde está».
 - **Integrantes:**
@@ -29,9 +29,10 @@ carpeta del grupo. Se aprueba con el caso (MDA-6 del spec al merge), este docume
 | #4 | Gates del grupo (clase 4): CI, hooks, eval del spec, checklist |
 | #5, #6 | MDA-2: spec, plan y tareas |
 | #7, #8, #9 | Specs de MDA-3, MDA-4 y MDA-5 |
-| _(pendiente)_ | Replanning hacia MDA-6 |
-| _(pendiente)_ | MDA-2 implementación |
-| _(pendiente)_ | MDA-3, MDA-4, MDA-5 y MDA-6 |
+| #10 | MDA-2: implementación |
+| #11 | Replanning hacia MDA-6 y este documento |
+| #12 | MDA-3: plan, tareas e implementación |
+| #13, #14, #15 | MDA-4, MDA-5 y MDA-6, encadenados sobre #12 |
 
 ## Qué decidió el agente y qué decidimos nosotros
 
@@ -44,7 +45,7 @@ propuesta, y qué hicimos con ella.
 |---|---|---|---|
 | Orden del backlog | Ordenar por dependencias, no por número de Jira | Aceptado: 1, 2, 3, 4, 5, 6, 7 | `specs/backlog.md` (Por qué este orden) |
 | Dependencia de MDA-5 | MDA-5 dependía solo de MDA-2 | La sumamos a MDA-3: no se escala un ticket cerrado | `specs/backlog.md`, revisión del spec 005 |
-| Replanning hacia MDA-6 | _(completar con la propuesta del agente)_ | Diferir solo MDA-7; MDA-3 no se difiere porque los specs 004 y 005 la necesitan | `specs/backlog.md` (Replanning) |
+| Replanning hacia MDA-6 | Dos caminos: orden actual difiriendo MDA-7, o diferir también MDA-3 recortando criterios de 004 y 005. Recomendó el primero | Orden actual, solo MDA-7 diferida | `specs/backlog.md` (Replanning) |
 
 ### Specs
 
@@ -55,14 +56,15 @@ propuesta, y qué hicimos con ella.
 | 003 | Preguntó si se reabre y si hace falta nota | No se reabre; nota de cierre obligatoria; cerrado rechaza respuestas y asignaciones |
 | 004 | Dejó abierto horas hábiles o corridas, y la duración de cada SLA | Horas corridas, en UTC, desde la creación; alta 1 h / 8 h, media 4 h / 24 h, baja 8 h / 72 h. En la revisión, R5 admite tickets previos sin vencimientos (el agente lo había dejado solo como propuesta) |
 | 005 | Escalar de a un nivel, sin bajar | Aceptado. En la revisión sumamos R9 (el nivel no cambia solo), que el agente no había escrito |
-| 006 | _(completar: ¿qué pasa en nivel 3?, ¿una sola escalación por vencimiento?, ¿con qué hora marca si el proceso se cae?)_ | _(completar)_ |
+| 006 | Borrador con R7 «en nivel 3 se queda en 3», que nadie había pedido; R6 sin decir cuántas veces escala un ticket con los dos SLA vencidos; hora de la marca = hora de la detección | Firmamos R7: en nivel 3 queda marcado, sin otro escalamiento, y Operaciones lo ve en la vista de vencidos. Decidimos que sube un nivel por cada SLA vencido (R6). Las horas corridas ya venían de MDA-4. _(Confirmar: hora de la marca)_ |
 
 ### Plan y código
 
 | Fase | Decisión del agente | Qué hicimos |
 |---|---|---|
 | MDA-2 | _(completar desde `specs/002-asignar-responder/plan.md`)_ | Segunda escucha: reforzamos tests y la nota de migración |
-| MDA-6 | _(completar desde el plan: proceso por minuto o cálculo al consultar, cómo no escalar dos veces)_ | |
+| MDA-3 a MDA-5 | Cada cambio de esquema sin migraciones, con nota de `ALTER TABLE` en el README; tests de fases anteriores actualizados en commits aparte | _(confirmar en la revisión de los PR)_ |
+| MDA-6 | Proceso aparte cada minuto (no calcular al consultar, no dentro de la API); tabla `marcas_sla` única por ticket y SLA para no escalar dos veces; reusar `escalar()` de MDA-5 | _(confirmar en la revisión del PR)_ |
 
 ### Harness y gates
 
