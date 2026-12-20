@@ -41,3 +41,84 @@ def test_r2_la_consulta_y_el_listado_devuelven_el_nivel(cliente: TestClient) -> 
 
     assert cliente.get(f"/tickets/{creado['id']}").json()["nivel"] == 1
     assert cliente.get("/tickets").json()[0]["nivel"] == 1
+
+
+def _ticket_en_nivel(sesion: Session, nivel: int, **datos):
+    ticket = crear_ticket(sesion, **datos)
+    ticket.nivel = nivel
+    sesion.commit()
+    return ticket
+
+
+@pytest.mark.parametrize(("desde", "hasta"), [(1, 2), (2, 3)])
+@pytest.mark.parametrize("estado", ["abierto", "en curso"])
+def test_r3_escalar_sube_un_nivel(
+    cliente: TestClient, sesion: Session, desde: int, hasta: int, estado: str
+) -> None:
+    """R3: un ticket abierto o en curso en nivel 1 o 2 sube un nivel."""
+    responsable = None if estado == "abierto" else RESPONSABLE
+    ticket = _ticket_en_nivel(sesion, desde, estado=estado, responsable=responsable)
+
+    respuesta = _escalar(cliente, ticket.id)
+
+    assert respuesta.status_code == 200
+    assert respuesta.json()["nivel"] == hasta
+    assert releer(sesion, ticket.id).nivel == hasta
+
+
+def test_r4_escalar_no_cambia_otros_datos(cliente: TestClient, sesion: Session) -> None:
+    """R4: escalar solo cambia el nivel: estado, responsable, respuestas y fechas quedan igual."""
+    ticket = crear_ticket(sesion, respuestas=("Lo reviso",))
+    antes = cliente.get(f"/tickets/{ticket.id}").json()
+
+    despues = _escalar(cliente, ticket.id).json()
+
+    assert despues.pop("nivel") == 2
+    antes.pop("nivel")
+    assert despues == antes
+
+
+def test_r5_rechaza_escalar_un_ticket_en_nivel_3(cliente: TestClient, sesion: Session) -> None:
+    """R5: en nivel 3 no se escala y el ticket queda igual."""
+    ticket = _ticket_en_nivel(sesion, 3)
+
+    respuesta = _escalar(cliente, ticket.id)
+
+    assert respuesta.status_code == 409
+    assert releer(sesion, ticket.id).nivel == 3
+
+
+def test_r6_rechaza_escalar_un_ticket_cerrado(cliente: TestClient, sesion: Session) -> None:
+    """R6: un ticket cerrado no se escala."""
+    ticket = crear_ticket(sesion)
+    cerrar(cliente, ticket.id, {"autor": RESPONSABLE, "nota": "Resuelto"})
+
+    respuesta = _escalar(cliente, ticket.id)
+
+    assert respuesta.status_code == 409
+    assert releer(sesion, ticket.id).nivel == 1
+
+
+@pytest.mark.parametrize("ticket_id", [str(uuid.uuid4()), "no-es-un-uuid"])
+def test_r7_escalar_un_ticket_inexistente_informa_que_no_existe(
+    cliente: TestClient, ticket_id: str
+) -> None:
+    """R7: un identificador sin ticket responde 404."""
+    respuesta = _escalar(cliente, ticket_id)
+
+    assert respuesta.status_code == 404
+    assert respuesta.json()["detail"] == "Ticket no encontrado"
+
+
+def test_r8_cada_rechazo_informa_su_motivo(cliente: TestClient, sesion: Session) -> None:
+    """R8: el rechazo por nivel 3 y el rechazo por cerrado informan motivos distintos."""
+    en_nivel_3 = _ticket_en_nivel(sesion, 3)
+    cerrado = crear_ticket(sesion)
+    cerrar(cliente, cerrado.id, {"autor": RESPONSABLE, "nota": "Resuelto"})
+
+    motivo_nivel = _escalar(cliente, en_nivel_3.id).json()["detail"]
+    motivo_cerrado = _escalar(cliente, cerrado.id).json()["detail"]
+
+    assert "nivel 3" in motivo_nivel
+    assert "cerrado" in motivo_cerrado
+
