@@ -31,6 +31,12 @@ class Ticket(Base):
         DateTime(timezone=True), nullable=True
     )
     vence_resolucion: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    nivel: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default="1")
+
+    def __init__(self, **datos: object) -> None:
+        """Todo ticket nace en nivel 1 (spec 005, R1), también antes de guardarse."""
+        datos.setdefault("nivel", 1)
+        super().__init__(**datos)
 
     respuestas: Mapped[list["Respuesta"]] = relationship(
         back_populates="ticket",
