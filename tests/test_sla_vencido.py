@@ -166,3 +166,36 @@ def test_r7_en_nivel_3_se_marca_y_queda_en_nivel_3(sesion: Session) -> None:
     marca = _marca(sesion, ticket, "primera_respuesta")
     assert ticket.nivel == 3
     assert (marca.nivel_antes, marca.nivel_despues) == (3, 3)
+
+
+# T6 · Una sola marca, que queda
+
+def test_r8_verificar_de_nuevo_no_vuelve_a_marcar_ni_a_escalar(sesion: Session) -> None:
+    """R8: verificar varias veces deja una marca por SLA y un solo escalamiento."""
+    ticket = ticket_alta(sesion, nivel=1)
+
+    for minuto in range(1, 6):
+        verificar_vencidos(sesion, VENCE_RESPUESTA + minuto * UN_MINUTO)
+
+    assert slas_marcados(sesion, ticket) == ["primera_respuesta"]
+    assert ticket.nivel == 2
+
+
+def test_r8_la_segunda_verificacion_no_registra_marcas_nuevas(sesion: Session) -> None:
+    """R8: la segunda pasada informa cero marcas nuevas."""
+    ticket_alta(sesion)
+
+    assert verificar_vencidos(sesion, VENCE_RESPUESTA + UN_MINUTO) == 1
+    assert verificar_vencidos(sesion, VENCE_RESPUESTA + 2 * UN_MINUTO) == 0
+
+
+def test_r11_la_marca_queda_aunque_despues_se_responda_y_se_cierre(sesion: Session) -> None:
+    """R11: responder o cerrar después no borra la marca."""
+    ticket = ticket_alta(sesion)
+    verificar_vencidos(sesion, VENCE_RESPUESTA + UN_MINUTO)
+
+    responder(sesion, ticket, VENCE_RESPUESTA + 2 * UN_MINUTO)
+    cerrar_en(sesion, ticket, VENCE_RESPUESTA + 3 * UN_MINUTO)
+    verificar_vencidos(sesion, VENCE_RESOLUCION + UN_MINUTO)
+
+    assert slas_marcados(sesion, ticket) == ["primera_respuesta"]
