@@ -1,7 +1,8 @@
 # Entrega del trabajo final · Grupo 3
 
 Borrador que se completa mientras trabajamos, no la noche anterior. Entrega: viernes 8/1/2027, en la
-carpeta del grupo. Se aprueba con el caso (MDA-6 del spec al merge), este documento y el checklist.
+carpeta del grupo. Se aprueba con el 75% de asistencia, el caso (MDA-6 del spec al merge), este
+documento y el checklist.
 
 ## Fork, PR e integrantes
 
@@ -33,6 +34,11 @@ carpeta del grupo. Se aprueba con el caso (MDA-6 del spec al merge), este docume
 | #11 | Replanning hacia MDA-6 y este documento |
 | #12 | MDA-3: plan, tareas e implementación |
 | #13, #14, #15 | MDA-4, MDA-5 y MDA-6, encadenados sobre #12 |
+| #16 | Prueba de que un gate en rojo frena el merge (se cierra sin mergear) |
+| #18 | Eval de specs con Inspect (clase 5): el kit y `-T reglas=grupo` para medir nuestra skill |
+| #19 | Constitución: los gates del CI son obligatorios para mergear |
+| #PR-CLAUDE | Permisos en Claude Code: los mismos hooks de Cursor desde `.claude/` |
+| #17 | Trazabilidad por fase: el gate lee la tabla criterio → test de `tasks.md` |
 
 ## Qué decidió el agente y qué decidimos nosotros
 
@@ -56,15 +62,15 @@ propuesta, y qué hicimos con ella.
 | 003 | Preguntó si se reabre y si hace falta nota | No se reabre; nota de cierre obligatoria; cerrado rechaza respuestas y asignaciones |
 | 004 | Dejó abierto horas hábiles o corridas, y la duración de cada SLA | Horas corridas, en UTC, desde la creación; alta 1 h / 8 h, media 4 h / 24 h, baja 8 h / 72 h. En la revisión, R5 admite tickets previos sin vencimientos (el agente lo había dejado solo como propuesta) |
 | 005 | Escalar de a un nivel, sin bajar | Aceptado. En la revisión sumamos R9 (el nivel no cambia solo), que el agente no había escrito |
-| 006 | Borrador con R7 «en nivel 3 se queda en 3», que nadie había pedido; R6 sin decir cuántas veces escala un ticket con los dos SLA vencidos; hora de la marca = hora de la detección | Firmamos R7: en nivel 3 queda marcado, sin otro escalamiento, y Operaciones lo ve en la vista de vencidos. Decidimos que sube un nivel por cada SLA vencido (R6). Las horas corridas ya venían de MDA-4. _(Confirmar: hora de la marca)_ |
+| 006 | Borrador con R7 «en nivel 3 se queda en 3», que nadie había pedido; R6 sin decir cuántas veces escala un ticket con los dos SLA vencidos; hora de la marca = hora de la detección | Firmamos R7: en nivel 3 queda marcado, sin otro escalamiento, y Operaciones lo ve en la vista de vencidos. Decidimos que sube un nivel por cada SLA vencido (R6). Las horas corridas ya venían de MDA-4. Hora de la marca: el código y un test usan la hora de la detección, pero el spec la deja en Preguntas abiertas _(firmarla en el spec antes del merge de #15)_ |
 
 ### Plan y código
 
 | Fase | Decisión del agente | Qué hicimos |
 |---|---|---|
-| MDA-2 | _(completar desde `specs/002-asignar-responder/plan.md`)_ | Segunda escucha: reforzamos tests y la nota de migración |
-| MDA-3 a MDA-5 | Cada cambio de esquema sin migraciones, con nota de `ALTER TABLE` en el README; tests de fases anteriores actualizados en commits aparte | _(confirmar en la revisión de los PR)_ |
-| MDA-6 | Proceso aparte cada minuto (no calcular al consultar, no dentro de la API); tabla `marcas_sla` única por ticket y SLA para no escalar dos veces; reusar `escalar()` de MDA-5 | _(confirmar en la revisión del PR)_ |
+| MDA-2 | Esquema sin migraciones, con `ALTER TABLE` a mano en el README; actualizar dos tests de MDA-1 en commits aparte; tests en archivos propios porque el gate vinculaba por número; D10 a D12 «salvo objeción» | Segunda escucha: reforzamos tests y la nota de migración. _(Aprobar #10 firma D10 a D12 y los tres puntos que el plan pedía antes de implementar)_ |
+| MDA-3 a MDA-5 | Cada cambio de esquema sin migraciones, con nota de `ALTER TABLE` en el README; tests de fases anteriores actualizados en commits aparte | _(Confirmar en la revisión de los PR: aprobar #12, #13 y #14 firma D9 a D11 de MDA-3, D4 y D6 de MDA-4 y D6 y D8 a D10 de MDA-5. Falta la prueba de humo con PostgreSQL de MDA-3)_ |
+| MDA-6 | Proceso aparte cada minuto (no calcular al consultar, no dentro de la API); tabla `marcas_sla` única por ticket y SLA para no escalar dos veces; reusar `escalar()` de MDA-5 | _(Confirmar en la revisión de #15: hora de la marca, prueba de humo con PostgreSQL y escalamientos en paralelo sin bloqueo de fila)_ |
 
 ### Harness y gates
 
@@ -75,4 +81,7 @@ propuesta, y qué hicimos con ella.
 | gitleaks | `curl \| tar` | Versión fija con checksum verificado |
 | Tests saltados | Regla en `AGENTS.md` | Además, hook `tests_sin_skip` con sus tests |
 | Checklist | Afirmaba controles que no corrían | Lo dejamos con los límites reales y los pendientes con dueño |
-| Trazabilidad | Vincula tests por número de criterio, no por fase | _(decidir: aceptar el límite o vincular por fase antes de tachar MDA-6)_ |
+| Trazabilidad | Vincula tests por número de criterio, no por fase | Propuesta en #17: el gate lee la tabla de `tasks.md` (MDA-1 y MDA-6 ya la tienen) y, sin tabla, vincula por número y avisa _(decidir en la revisión de #17)_ |
+| Gates en la constitución | Agregó los gates sin cambiar la línea que decía que no había gates acordados | #19 cambia esa línea _(la firma es la revisión de #19)_ |
+| Claude Code | Los hooks frenaban solo a Cursor | #PR-CLAUDE: `.claude/settings.json` corre los mismos hooks (también en los worktrees de Claude Code) y suma reglas deny en Bash y PowerShell. Se probó con eventos sintéticos, no dentro de Claude Code _(antes de mergear, alguien hace las tres pruebas a mano que pide #PR-CLAUDE)_ |
+| Eval con Inspect (clase 5) | Trajo el kit sin cambios y sumó `-T reglas=grupo` con las reglas de nuestra skill `siguiente-fase` | #18. _(Falta la corrida con un modelo real y la respuesta: ¿nuestra skill escribe mejor o peor que la del kit? ¿En qué rubro?)_ |
