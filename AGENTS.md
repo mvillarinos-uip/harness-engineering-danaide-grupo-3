@@ -12,7 +12,7 @@ API de tickets de soporte con SLA por prioridad y escalamiento (FastAPI + Postgr
 | `app/`, `tests/` | API FastAPI y sus tests | Al implementar |
 | `docker-compose.yml`, `.env.example` | API + PostgreSQL | Al probar con Docker |
 | `.cursor/skills/`, `.cursor/agents/` | `/siguiente-fase`, `/cerrar-fase` y el `revisor` | Al abrir o cerrar una fase |
-| `.cursor/hooks/`, `.cursorignore` | Frenos del agente: comandos, lectura de secretos, spec primero, tests sin skip | Si un hook frena una acción |
+| `.cursor/hooks/`, `.cursorignore`, `.claude/` | Frenos del agente: comandos, lectura de secretos, spec primero, tests sin skip. Claude Code corre los mismos hooks desde `.claude/settings.json` | Si un hook frena una acción |
 | `.github/workflows/gates.yml`, `gates/`, `evals/` | Gates del CI: trazabilidad, eval del spec, secretos, lint y tests | Si un check del PR da rojo |
 | `docs/checklist-harness-seguro.md` | Controles de seguridad del harness y dónde está cada uno | Al tocar permisos, hooks o el CI |
 | `docs/mcp-github.md` | Leer historias por MCP (opcional) | Solo si se conecta el MCP |
@@ -26,7 +26,7 @@ En Linux o macOS, el Python del entorno es `.venv/bin/python`.
 - App sin Docker: `.venv/Scripts/python -m uvicorn app.main:app --reload`; sin `DATABASE_URL` usa SQLite local.
 - App con Docker: copiar `.env.example` a `.env`, definir `POSTGRES_PASSWORD` y correr `docker compose up --build -d`.
 - Lint: `.venv/Scripts/python -m pip install ruff`, luego `.venv/Scripts/python -m ruff check --select E,F,W --ignore E501 .` (las mismas reglas que el CI).
-- Tests del harness (hooks, gates y eval; el CI no los corre): `.venv/Scripts/python -m pytest -q evals/tests gates/tests .cursor/hooks/tests`.
+- Tests del harness (hooks, gates y eval; el CI no los corre): `.venv/Scripts/python -m pytest -q evals/tests gates/tests .cursor/hooks/tests .cursor/skills/cerrar-fase/tests .claude/hooks/tests`.
 
 ## Cómo trabajamos
 
@@ -40,7 +40,7 @@ En Linux o macOS, el Python del entorno es `.venv/bin/python`.
 ## Qué no se toca
 
 - `main`: sin push directo ni forzado. Todo entra por PR.
-- Los tests no se modifican para que pasen ni se saltean (`skip`, `xfail`). El hook `tests_sin_skip` frena los casos habituales en Cursor; la regla rige igual donde no llega.
+- Los tests no se modifican para que pasen ni se saltean (`skip`, `xfail`). El hook `tests_sin_skip` frena los casos habituales en Cursor y en Claude Code; la regla rige igual donde no llega.
 - El spec y el plan no cambian sin el OK del equipo: proponé el diff y esperá.
 - Nada que el spec no pida: ni paginación, ni borrado, ni autenticación.
-- `.env` y claves: no se leen ni se editan. Los hooks `comandos` y `contexto` frenan los casos habituales en Cursor, no todas las variantes. El `.env` lo copia una persona.
+- `.env` y claves: no se leen ni se editan. Los hooks `comandos` y `contexto` frenan los casos habituales en Cursor y en Claude Code, no todas las variantes. El `.env` lo copia una persona.
