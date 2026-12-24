@@ -90,6 +90,13 @@ def test_los_tests_del_harness_en_cursor_quedan_libres(ruta):
     assert decidir(ruta, "@pytest.mark.skip\ndef test_x(): ...") == "allow"
 
 
+@pytest.mark.parametrize("ruta", [
+    "/repo/.claude/hooks/tests/test_claude_code.py",
+    "C:\\repo\\.claude\\hooks\\tests\\test_claude_code.py",
+])
+def test_los_tests_del_harness_en_claude_quedan_libres(ruta):
+    assert decidir(ruta, "@pytest.mark.skip\ndef test_x(): ...") == "allow"
+
 # --- Contrato del hook (stdin/stdout) y falla abierto --------------------------------------------
 
 def test_stdin_deny_trae_mensaje_para_la_persona_y_para_el_agente():

@@ -1,8 +1,8 @@
 """Hook preToolUse de Cursor: primero el spec, después el código.
 
 Frena la edición de código si la rama no es de una fase (MDA-n) o si la fase no tiene su
-specs/*/spec.md. Deja editar siempre specs/, docs/, .cursor/ y los .md: el spec se puede escribir
-sin spec.
+specs/*/spec.md. Deja editar siempre specs/, docs/, el harness (.cursor/, .claude/, .github/) y
+los .md: el spec se puede escribir sin spec.
 
 Recibe el evento como JSON por stdin y responde JSON por stdout. Ante cualquier error inesperado
 deja pasar (falla abierto): es un freno de equipo, no un control de seguridad.
@@ -14,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-LIBRES = ("specs/", "docs/", ".cursor/", ".github/")
+LIBRES = ("specs/", "docs/", ".cursor/", ".claude/", ".github/")
 CLAVE = re.compile(r"MDA-\d+", re.IGNORECASE)
 
 

@@ -3,8 +3,8 @@
 Frena la escritura de un archivo de tests (carpeta tests/, test_*.py o conftest.py) cuyo contenido
 agrega mark.skip, mark.skipif o mark.xfail (con o sin el prefijo pytest.), pytest.skip(),
 pytest.xfail(), unittest.skip* o SkipTest. Un test que no corre no prueba nada: si hace falta
-saltear uno, lo decide una persona del equipo. Los archivos de .cursor/ quedan libres (son del
-harness, no de la aplicación).
+saltear uno, lo decide una persona del equipo. Los archivos de .cursor/ y .claude/ quedan libres
+(son del harness, no de la aplicación).
 
 Recibe el evento como JSON por stdin y responde JSON por stdout. Ante cualquier error inesperado
 deja pasar (falla abierto): es un freno de equipo, no un control de seguridad, igual que
@@ -47,7 +47,7 @@ def responder(permiso, usuario="", agente=""):
 def es_archivo_de_tests(ruta):
     """True si la ruta es de tests de la aplicación: carpeta tests/, test_*.py o conftest.py."""
     p = PurePath(ruta.replace("\\", "/"))
-    if ".cursor" in p.parts:
+    if ".cursor" in p.parts or ".claude" in p.parts:
         return False
     return "tests" in p.parts[:-1] or p.name == "conftest.py" or (p.name.startswith("test_") and p.suffix == ".py")
 
