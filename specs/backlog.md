@@ -16,10 +16,11 @@ El setlist: el orden de los temas. Fases chicas, en orden de implementación. Ca
 - [x] 5 · MDA-5 Escalar de nivel (1, 2 y 3)
   - Spec: [`005-escalar-nivel`](005-escalar-nivel/spec.md). Todo ticket nace en nivel 1 y sube de a uno hasta el 3, sin bajar; se escala un ticket abierto o en curso; el responsable queda igual.
   - Para el spec: ¿todo ticket nace en nivel 1? ¿Se escala de a un nivel? ¿Se puede bajar de nivel? ¿Quién escala?
-- [x] 6 · MDA-6 SLA vencido: marcar y escalar
+- [x] 6 · MDA-6 SLA vencido: marcar y escalar ← la entrega del curso (8/1/2027)
   - Spec: [`006-sla-vencido`](006-sla-vencido/spec.md). El sistema marca solo el SLA vencido (primera respuesta o resolución), escala con la regla de MDA-5 y Operaciones ve los vencidos.
-  - Para el spec: ¿cada vencimiento escala una sola vez aunque el chequeo se repita? ¿Qué pasa si el ticket ya está en nivel 3?
+  - Para el spec: ¿cada vencimiento escala una sola vez aunque el chequeo se repita? ¿Qué pasa si el ticket ya está en nivel 3? Horas corridas, como fijó MDA-4.
 - [ ] 7 · MDA-7 Reportes para operaciones
+  - Diferida: MDA-6 no la necesita; lee niveles y SLA que dejan MDA-4, MDA-5 y MDA-6. Se retoma después de la entrega.
   - Para el spec: ¿"abiertos por nivel" es la foto de hoy o también historial? ¿El cumplimiento de SLA se mide sobre qué período? Candidata a partir en dos reportes.
 
 ## Por qué este orden
@@ -32,6 +33,16 @@ El número de la historia en Jira no es el orden de trabajo. Este orden sale de 
 - **5** va después de **2** y **3**: escalar cambia quién atiende un ticket ya asignado y no aplica a uno cerrado. **4** y **5** no dependen entre sí.
 - **6** necesita **4** y **5**: marca lo vencido y lo escala.
 - **7** va último: lee niveles y SLA.
+
+## Replanning hacia MDA-6 (2026-12-20)
+
+La entrega es MDA-6 de punta a punta. Necesita tickets (MDA-1), vencimientos (MDA-4) y niveles (MDA-5); MDA-4 y MDA-5 a su vez miden contra la respuesta (MDA-2) y el cierre (MDA-3).
+
+- **Tachada:** MDA-1 (merge y un test por criterio).
+- **Siguiente:** MDA-2, ya implementada en su rama: se tacha cuando se mergee su PR, no antes.
+- **En orden, sin cambios:** MDA-3, MDA-4, MDA-5 y MDA-6. MDA-3 no se difiere: es chica, su spec ya está revisado, y los specs 004 (R4) y 005 (R6, R9) tienen criterios sobre tickets cerrados que sin ella no se pueden probar.
+- **Diferida:** MDA-7, con su línea de por qué.
+- **Partidas:** ninguna. Nada se renumera.
 
 ## Cómo se usa
 
