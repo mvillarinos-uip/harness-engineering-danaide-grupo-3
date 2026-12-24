@@ -37,7 +37,7 @@ documento y el checklist.
 | #16 | Prueba de que un gate en rojo frena el merge (se cierra sin mergear) |
 | #18 | Eval de specs con Inspect (clase 5): el kit y `-T reglas=grupo` para medir nuestra skill |
 | #19 | Constitución: los gates del CI son obligatorios para mergear |
-| #PR-CLAUDE | Permisos en Claude Code: los mismos hooks de Cursor desde `.claude/` |
+| #20 | Permisos en Claude Code: los mismos hooks de Cursor desde `.claude/` |
 | #17 | Trazabilidad por fase: el gate lee la tabla criterio → test de `tasks.md` |
 
 ## Qué decidió el agente y qué decidimos nosotros
@@ -83,5 +83,5 @@ propuesta, y qué hicimos con ella.
 | Checklist | Afirmaba controles que no corrían | Lo dejamos con los límites reales y los pendientes con dueño |
 | Trazabilidad | Vincula tests por número de criterio, no por fase | Propuesta en #17: el gate lee la tabla de `tasks.md` (MDA-1 y MDA-6 ya la tienen) y, sin tabla, vincula por número y avisa _(decidir en la revisión de #17)_ |
 | Gates en la constitución | Agregó los gates sin cambiar la línea que decía que no había gates acordados | #19 cambia esa línea _(la firma es la revisión de #19)_ |
-| Claude Code | Los hooks frenaban solo a Cursor | #PR-CLAUDE: `.claude/settings.json` corre los mismos hooks (también en los worktrees de Claude Code) y suma reglas deny en Bash y PowerShell. Se probó con eventos sintéticos, no dentro de Claude Code _(antes de mergear, alguien hace las tres pruebas a mano que pide #PR-CLAUDE)_ |
+| Claude Code | Los hooks frenaban solo a Cursor | #20: `.claude/settings.json` corre los mismos hooks (también en los worktrees de Claude Code) y suma reglas deny en Bash y PowerShell. Se probó con eventos sintéticos, no dentro de Claude Code _(antes de mergear, alguien hace las tres pruebas a mano que pide #20)_ |
 | Eval con Inspect (clase 5) | Trajo el kit sin cambios y sumó `-T reglas=grupo` con las reglas de nuestra skill `siguiente-fase` | #18. _(Falta la corrida con un modelo real y la respuesta: ¿nuestra skill escribe mejor o peor que la del kit? ¿En qué rubro?)_ |
