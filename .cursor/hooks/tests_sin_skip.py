@@ -4,7 +4,8 @@ Frena la escritura de un archivo de tests (carpeta tests/, test_*.py o conftest.
 agrega mark.skip, mark.skipif o mark.xfail (con o sin el prefijo pytest.), pytest.skip(),
 pytest.xfail(), unittest.skip* o SkipTest. Un test que no corre no prueba nada: si hace falta
 saltear uno, lo decide una persona del equipo. Los archivos de .cursor/ y .claude/ quedan libres
-(son del harness, no de la aplicación).
+(son del harness, no de la aplicación), salvo los de un worktree de Claude Code
+(.claude/worktrees/<nombre>/): es una copia del repo y sus tests se miran igual.
 
 Recibe el evento como JSON por stdin y responde JSON por stdout. Ante cualquier error inesperado
 deja pasar (falla abierto): es un freno de equipo, no un control de seguridad, igual que
@@ -44,12 +45,21 @@ def responder(permiso, usuario="", agente=""):
     sys.exit(0)
 
 
+def dentro_del_worktree(partes):
+    """Las partes de la ruta dentro de un worktree de Claude Code (.claude/worktrees/<nombre>/...)."""
+    for i in range(len(partes) - 2):
+        if partes[i] == ".claude" and partes[i + 1] == "worktrees":
+            return partes[i + 3:]
+    return partes
+
+
 def es_archivo_de_tests(ruta):
     """True si la ruta es de tests de la aplicación: carpeta tests/, test_*.py o conftest.py."""
-    p = PurePath(ruta.replace("\\", "/"))
-    if ".cursor" in p.parts or ".claude" in p.parts:
+    partes = dentro_del_worktree(PurePath(ruta.replace("\\", "/")).parts)
+    if not partes or ".cursor" in partes or ".claude" in partes:
         return False
-    return "tests" in p.parts[:-1] or p.name == "conftest.py" or (p.name.startswith("test_") and p.suffix == ".py")
+    nombre = partes[-1]
+    return "tests" in partes[:-1] or nombre == "conftest.py" or (nombre.startswith("test_") and nombre.endswith(".py"))
 
 
 def textos_del_evento(evento):

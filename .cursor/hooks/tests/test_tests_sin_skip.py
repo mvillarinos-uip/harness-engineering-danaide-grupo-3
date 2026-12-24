@@ -97,6 +97,15 @@ def test_los_tests_del_harness_en_cursor_quedan_libres(ruta):
 def test_los_tests_del_harness_en_claude_quedan_libres(ruta):
     assert decidir(ruta, "@pytest.mark.skip\ndef test_x(): ...") == "allow"
 
+
+@pytest.mark.parametrize("ruta", [
+    "/repo/.claude/worktrees/prueba/tests/test_a.py",
+    "C:\\repo\\.claude\\worktrees\\prueba\\tests\\test_a.py",
+    ".claude/worktrees/prueba/app/test_b.py",
+])
+def test_los_tests_de_un_worktree_de_claude_code_no_quedan_libres(ruta):
+    assert decidir(ruta, "@pytest.mark.skip\ndef test_x(): ...") == "deny"
+
 # --- Contrato del hook (stdin/stdout) y falla abierto --------------------------------------------
 
 def test_stdin_deny_trae_mensaje_para_la_persona_y_para_el_agente():

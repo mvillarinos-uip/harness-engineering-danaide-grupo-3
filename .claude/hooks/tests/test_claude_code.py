@@ -1,6 +1,8 @@
 import json
+import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -12,6 +14,8 @@ sys.path.insert(0, str(HOOKS))
 import claude_code  # noqa: E402
 
 SALTEO = "import pytest\n\n@pytest.mark.skip\ndef test_algo():\n    pass\n"
+SPEC = "# Spec 009 · Algo\n\n- **Historia de Jira:** MDA-9 · Algo\n"
+PARAMETRIZADO = 'import pytest\n\n\n@pytest.mark.parametrize("n", [1])\ndef test_x(n):\n    assert n\n'
 
 
 @pytest.fixture(autouse=True)
@@ -20,18 +24,38 @@ def sin_proyecto_de_claude(monkeypatch):
     monkeypatch.delenv("CLAUDE_PROJECT_DIR", raising=False)
 
 
-def repo_en_rama(carpeta, rama, monkeypatch):
-    """Un repo de prueba como raíz del proyecto, parado en `rama`, con el spec de MDA-9."""
+def git_en(carpeta):
     def git(*args):
         subprocess.run(["git", *args], cwd=carpeta, check=True, capture_output=True)
+    return git
 
+
+def repo_en_rama(carpeta, rama, monkeypatch):
+    """Un repo de prueba como raíz del proyecto, parado en `rama`, con el spec de MDA-9."""
+    git = git_en(carpeta)
     git("init", "-q", "-b", rama)
     git("-c", "user.name=Prueba", "-c", "user.email=prueba@ejemplo.com", "commit", "-q", "--allow-empty", "-m", "inicio")
     spec = carpeta / "specs" / "009-algo" / "spec.md"
     spec.parent.mkdir(parents=True)
-    spec.write_text("# Spec 009 · Algo\n\n- **Historia de Jira:** MDA-9 · Algo\n", encoding="utf-8")
+    spec.write_text(SPEC, encoding="utf-8")
     monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(carpeta))
     return carpeta
+
+
+def repo_con_worktree(carpeta, rama_principal, rama_worktree, monkeypatch):
+    """Un repo como carpeta de la sesión, parado en `rama_principal`, con el spec de MDA-9 commiteado
+    y un worktree en .claude/worktrees/prueba (donde los crea Claude Code), parado en `rama_worktree`."""
+    git = git_en(carpeta)
+    git("init", "-q", "-b", rama_principal)
+    spec = carpeta / "specs" / "009-algo" / "spec.md"
+    spec.parent.mkdir(parents=True)
+    spec.write_text(SPEC, encoding="utf-8")
+    git("add", ".")
+    git("-c", "user.name=Prueba", "-c", "user.email=prueba@ejemplo.com", "commit", "-q", "-m", "inicio")
+    worktree = carpeta / ".claude" / "worktrees" / "prueba"
+    git("worktree", "add", "-q", "-b", rama_worktree, str(worktree))
+    monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(carpeta))
+    return carpeta, worktree
 
 
 @pytest.fixture
@@ -68,6 +92,7 @@ def correr(entrada):
     ("Bash", "cat .env"),
     ("Bash", "git commit --no-verify -m x"),
     ("PowerShell", "Remove-Item -Recurse -Force app"),
+    ("Monitor", "tail -f .env"),  # Monitor corre comandos de shell, como Bash
 ])
 def test_comandos_que_nunca_se_frenan(herramienta, comando):
     assert decision(evento(herramienta, command=comando)) == "deny"
@@ -86,7 +111,7 @@ def test_comandos_comunes_no_objeta(comando):
 
 @pytest.mark.parametrize("ruta", [
     str(REPO / ".env"),
-    "C:\\repo\\.env",
+    str(Path(REPO.anchor, "otro-repo", ".env")),  # una ruta absoluta del sistema donde corre el test
     str(REPO / ".env.local"),
     str(REPO / "secrets" / "token.txt"),
     str(REPO / "certs" / "servidor.pem"),
@@ -125,6 +150,32 @@ def test_multiedit_que_agrega_un_skip_se_frena(fase):
     assert decision(evento("MultiEdit", file_path=str(fase / "tests" / "test_x.py"), edits=edits)) == "deny"
 
 
+@pytest.mark.parametrize("fin_de_linea", ["\n", "\r\n"])
+def test_un_edit_que_completa_un_skip_en_su_linea_se_frena(fase, fin_de_linea):
+    # El Edit cambia solo «parametrize(...)» por «skip»: el «@pytest.mark.» ya estaba en la línea.
+    archivo = fase / "tests" / "test_x.py"
+    archivo.parent.mkdir()
+    archivo.write_bytes(PARAMETRIZADO.replace("\n", fin_de_linea).encode("utf-8"))
+    entrada = {"old_string": 'parametrize("n", [1])', "new_string": "skip"}
+    assert decision(evento("Edit", file_path=str(archivo), **entrada)) == "deny"
+
+
+def test_un_multiedit_que_completa_un_skip_en_su_linea_se_frena(fase):
+    archivo = fase / "tests" / "test_x.py"
+    archivo.parent.mkdir()
+    archivo.write_text(PARAMETRIZADO, encoding="utf-8")
+    edits = [{"old_string": "assert n", "new_string": "assert n == 1"}, {"old_string": 'parametrize("n", [1])', "new_string": "xfail"}]
+    assert decision(evento("MultiEdit", file_path=str(archivo), edits=edits)) == "deny"
+
+
+def test_editar_otra_linea_de_un_archivo_no_objeta(fase):
+    # Mira las líneas que cambian, no el archivo entero.
+    archivo = fase / "tests" / "test_x.py"
+    archivo.parent.mkdir()
+    archivo.write_text(SALTEO, encoding="utf-8")
+    assert decision(evento("Edit", file_path=str(archivo), old_string="pass", new_string="assert True")) is None
+
+
 def test_sacar_un_skip_no_se_frena(fase):
     ruta = str(fase / "tests" / "test_x.py")
     assert decision(evento("Edit", file_path=ruta, old_string="@pytest.mark.skip\n", new_string="")) is None
@@ -138,7 +189,13 @@ def test_codigo_en_la_rama_de_una_fase_con_spec_no_objeta(fase):
     assert decision(evento("Write", file_path=str(fase / "app" / "x.py"), content="x = 1\n")) is None
 
 
-@pytest.mark.parametrize("ruta", [".claude/settings.json", ".claude/hooks/claude_code.py", "docs/nota.md"])
+@pytest.mark.parametrize("ruta", [
+    ".claude/settings.json",
+    ".claude/hooks/claude_code.py",
+    "docs/nota.md",
+    "gates/trazabilidad.py",
+    "evals/inspect_spec.py",
+])
 def test_el_harness_y_los_docs_quedan_libres(sin_fase, ruta):
     assert decision(evento("Write", file_path=str(sin_fase / ruta), content=SALTEO)) is None
 
@@ -152,30 +209,66 @@ def test_herramientas_que_no_mira_no_objeta():
     assert decision(evento("Glob", pattern="**/.env")) is None
 
 
+# --- Worktrees de Claude Code (.claude/worktrees/): se miran como un repo, con su rama ------------
+
+@pytest.mark.parametrize("sesion", ["principal", "worktree"])
+def test_en_un_worktree_un_test_con_skip_se_frena(tmp_path, monkeypatch, sesion):
+    principal, worktree = repo_con_worktree(tmp_path, "MDA-9-algo", "MDA-9-otra", monkeypatch)
+    cwd = principal if sesion == "principal" else worktree
+    assert decision(evento("Write", cwd=cwd, file_path=str(worktree / "tests" / "test_a.py"), content=SALTEO)) == "deny"
+
+
+@pytest.mark.parametrize("sesion", ["principal", "worktree"])
+def test_en_un_worktree_manda_la_rama_del_worktree(tmp_path, monkeypatch, sesion):
+    # El checkout principal está en una fase con spec; el worktree no, y es el que cuenta.
+    principal, worktree = repo_con_worktree(tmp_path, "MDA-9-algo", "otra-cosa", monkeypatch)
+    cwd = principal if sesion == "principal" else worktree
+    assert decision(evento("Write", cwd=cwd, file_path=str(worktree / "app" / "x.py"), content="x = 1\n")) == "deny"
+
+
+def test_en_un_worktree_de_una_fase_con_spec_no_objeta(tmp_path, monkeypatch):
+    principal, worktree = repo_con_worktree(tmp_path, "otra-cosa", "MDA-9-algo", monkeypatch)
+    assert decision(evento("Write", cwd=worktree, file_path=str(worktree / "app" / "x.py"), content="x = 1\n")) is None
+
+
 # --- Falla cerrado (comandos, contexto) y falla abierto (spec_primero, tests_sin_skip) -------------
 
 @pytest.fixture
 def hooks_rotos(tmp_path, monkeypatch):
-    """Hooks de Cursor que no responden JSON: un error del hook, no una decisión."""
+    """Hooks de Cursor que se rompen al cargar: un error del hook, no una decisión."""
     carpeta = tmp_path / "hooks"
     carpeta.mkdir()
     for script in ("comandos.py", "contexto.py", "spec_primero.py", "tests_sin_skip.py"):
-        (carpeta / script).write_text("print('esto no es json')\n", encoding="utf-8")
+        (carpeta / script).write_text("raise RuntimeError('hook roto')\n", encoding="utf-8")
     monkeypatch.setattr(claude_code, "HOOKS_CURSOR", carpeta)
     return carpeta
 
 
-def test_si_comandos_no_responde_se_frena(hooks_rotos):
+def contexto_que_anda(carpeta):
+    (carpeta / "contexto.py").write_text("def decidir(ruta):\n    return 'allow', ''\n", encoding="utf-8")
+
+
+def test_si_comandos_se_rompe_se_frena(hooks_rotos):
     assert decision(evento("Bash", command="ls")) == "deny"
 
 
-def test_si_contexto_no_responde_se_frena(hooks_rotos):
+def test_si_contexto_se_rompe_se_frena(hooks_rotos):
     assert decision(evento("Read", file_path=str(REPO / "app" / "main.py"))) == "deny"
 
 
-def test_si_spec_primero_y_tests_sin_skip_no_responden_no_objeta(hooks_rotos, fase):
-    (hooks_rotos / "contexto.py").write_text("print('{\"permission\": \"allow\"}')\n", encoding="utf-8")
+def test_si_spec_primero_y_tests_sin_skip_se_rompen_no_objeta(hooks_rotos, fase):
+    contexto_que_anda(hooks_rotos)
     assert decision(evento("Write", file_path=str(fase / "tests" / "test_x.py"), content=SALTEO)) is None
+
+
+def test_si_spec_primero_se_cuelga_no_objeta_al_vencer_el_limite(hooks_rotos, sin_fase, monkeypatch):
+    contexto_que_anda(hooks_rotos)
+    (hooks_rotos / "tests_sin_skip.py").write_text("def decidir(rutas, contenido):\n    return 'allow', ''\n", encoding="utf-8")
+    (hooks_rotos / "spec_primero.py").write_text("import time\ntime.sleep(60)\n", encoding="utf-8")
+    monkeypatch.setattr(claude_code, "LIMITE", 1)
+    inicio = time.monotonic()
+    assert decision(evento("Write", file_path=str(sin_fase / "app" / "x.py"), content="x = 1\n")) is None
+    assert time.monotonic() - inicio < 30
 
 
 # --- Contrato con Claude Code (stdin/stdout) --------------------------------------------------------
@@ -214,21 +307,57 @@ def test_settings_registra_el_adaptador_para_cada_herramienta():
     herramientas = set(grupo["matcher"].split("|"))
     assert set(claude_code.COMANDOS + claude_code.LECTURAS + claude_code.ESCRITURAS) <= herramientas
     assert "claude_code.py" in hook["command"]
-    assert hook["timeout"] > 3 * claude_code.LIMITE  # una escritura corre hasta tres hooks
+    # spec_primero puede tardar LIMITE; arrancar Python y correr git también lleva su tiempo. Si el
+    # adaptador se pasa del timeout, Claude Code deja pasar la acción.
+    assert hook["timeout"] >= 2 * claude_code.LIMITE
 
 
 def test_settings_niega_el_env_aunque_el_hook_no_corra():
     deny = configuracion()["permissions"]["deny"]
-    assert {"Read(./.env)", "Edit(./.env)", "Bash(git push origin main)"} <= set(deny)
+    assert {"Read(./.env)", "Edit(./.env)", "Read(.env.*)", "Bash(git push * main)", "PowerShell(git push * main)"} <= set(deny)
 
 
-def test_el_comando_de_settings_corre_con_el_shell_del_sistema(monkeypatch):
+def test_la_excepcion_de_env_example_va_despues_de_su_regla():
+    # Una regla con «!» solo recorta las reglas que tiene antes.
+    deny = configuracion()["permissions"]["deny"]
+    for herramienta in ("Read", "Edit"):
+        assert deny.index(f"{herramienta}(.env.*)") < deny.index(f"{herramienta}(!.env.example)")
+
+
+def test_las_reglas_de_git_valen_en_bash_y_en_powershell():
+    # Sin reglas propias de PowerShell, las de Bash apagan el tool PowerShell sin avisar.
+    deny = configuracion()["permissions"]["deny"]
+
+    def de_git(shell):
+        return {regla[len(shell) + 1:-1] for regla in deny if regla.startswith(f"{shell}(git ")}
+
+    assert de_git("Bash") and de_git("Bash") == de_git("PowerShell")
+
+
+def shells():
+    """Los shells con los que Claude Code corre los hooks: Git Bash o PowerShell en Windows; bash
+    (o sh) en el resto. cmd no es uno de ellos."""
+    if sys.platform != "win32":
+        return [("bash" if shutil.which("bash") else "sh", "-c")]
+    lista = [("powershell", "-NoProfile", "-NonInteractive", "-Command")]
+    git = shutil.which("git")
+    for carpeta in Path(git).resolve().parents if git else []:
+        if (carpeta / "bin" / "bash.exe").exists():  # el bash de Git for Windows, no el de WSL
+            lista.append((str(carpeta / "bin" / "bash.exe"), "-c"))
+            break
+    return lista
+
+
+@pytest.mark.parametrize("shell", shells(), ids=lambda shell: Path(shell[0]).stem)
+def test_el_comando_de_settings_corre_con_los_shells_de_claude_code(shell, monkeypatch):
     # Mismo comando que corre Claude Code, con este Python en lugar del «python» del PATH.
     (grupo,) = configuracion()["hooks"]["PreToolUse"]
     comando = grupo["hooks"][0]["command"]
     assert comando.startswith("python ")
+    python = Path(sys.executable).as_posix()
+    llamada = f"& '{python}'" if Path(shell[0]).stem == "powershell" else f"'{python}'"
     monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(REPO))
-    resultado = subprocess.run(f'"{sys.executable}" {comando[len("python "):]}', shell=True, capture_output=True,
+    resultado = subprocess.run([*shell, f"{llamada} {comando[len('python '):]}"], capture_output=True,
                                input=json.dumps(evento("Bash", command="git push origin main")).encode("utf-8"))
-    assert resultado.returncode == 0
+    assert resultado.returncode == 0, resultado.stderr.decode(errors="replace")
     assert json.loads(resultado.stdout)["hookSpecificOutput"]["permissionDecision"] == "deny"

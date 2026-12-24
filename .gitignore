@@ -27,3 +27,6 @@ secrets/
 # Editores / SO
 .DS_Store
 Thumbs.db
+
+# Worktrees de Claude Code (EnterWorktree, subagentes con isolation: worktree, la app de escritorio)
+.claude/worktrees/

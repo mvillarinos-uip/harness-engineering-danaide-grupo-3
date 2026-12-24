@@ -1,8 +1,9 @@
 """Hook preToolUse de Cursor: primero el spec, después el código.
 
 Frena la edición de código si la rama no es de una fase (MDA-n) o si la fase no tiene su
-specs/*/spec.md. Deja editar siempre specs/, docs/, el harness (.cursor/, .claude/, .github/) y
-los .md: el spec se puede escribir sin spec.
+specs/*/spec.md. Deja editar siempre specs/, docs/, el harness (.cursor/, .claude/, .github/,
+gates/, evals/) y los .md: el spec se puede escribir sin spec. Un worktree de Claude Code
+(.claude/worktrees/<nombre>/) no es harness: es una copia del repo y sus archivos se miran igual.
 
 Recibe el evento como JSON por stdin y responde JSON por stdout. Ante cualquier error inesperado
 deja pasar (falla abierto): es un freno de equipo, no un control de seguridad.
@@ -14,7 +15,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-LIBRES = ("specs/", "docs/", ".cursor/", ".claude/", ".github/")
+LIBRES = ("specs/", "docs/", ".cursor/", ".claude/", ".github/", "gates/", "evals/")
+WORKTREE = re.compile(r"^\.claude/worktrees/[^/]+/")
 CLAVE = re.compile(r"MDA-\d+", re.IGNORECASE)
 
 
@@ -56,6 +58,7 @@ def relativa(ruta, raiz):
 
 
 def es_libre(ruta):
+    ruta = WORKTREE.sub("", ruta)
     return ruta.startswith(LIBRES) or ruta.endswith(".md") or ("/" not in ruta and ruta.startswith("."))
 
 

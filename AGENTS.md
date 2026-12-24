@@ -27,6 +27,7 @@ En Linux o macOS, el Python del entorno es `.venv/bin/python`.
 - App con Docker: copiar `.env.example` a `.env`, definir `POSTGRES_PASSWORD` y correr `docker compose up --build -d`.
 - Lint: `.venv/Scripts/python -m pip install ruff`, luego `.venv/Scripts/python -m ruff check --select E,F,W --ignore E501 .` (las mismas reglas que el CI).
 - Tests del harness (hooks, gates y eval; el CI no los corre): `.venv/Scripts/python -m pytest -q evals/tests gates/tests .cursor/hooks/tests .cursor/skills/cerrar-fase/tests .claude/hooks/tests`.
+- Claude Code se abre en la raíz del repo: lee `.claude/settings.json` (hooks y reglas deny) solo de la carpeta donde arranca la sesión. Abierto en una subcarpeta, no corre ninguno de los dos.
 
 ## Cómo trabajamos
 

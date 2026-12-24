@@ -3,8 +3,12 @@
     "deny": [
       "Read(./.env)",
       "Read(**/.env)",
+      "Read(.env.*)",
+      "Read(!.env.example)",
       "Edit(./.env)",
       "Edit(**/.env)",
+      "Edit(.env.*)",
+      "Edit(!.env.example)",
       "Read(**/secrets/**)",
       "Read(**/secret/**)",
       "Read(**/*.pem)",
@@ -15,26 +19,40 @@
       "Read(**/.pypirc)",
       "Read(**/.netrc)",
       "Read(**/mcp.json)",
-      "Bash(git push origin main)",
-      "Bash(git push origin main *)",
-      "Bash(git push --force *)",
-      "Bash(git push --force-with-lease *)",
-      "Bash(git push -f *)",
-      "Bash(git push --no-verify *)",
-      "Bash(git commit --no-verify *)",
+      "Bash(git push * main)",
+      "Bash(git push * main *)",
+      "Bash(git push *:main)",
+      "Bash(git push *:main *)",
+      "Bash(git push *--force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f)",
+      "Bash(git push * -f *)",
+      "Bash(git push *--no-verify*)",
+      "Bash(git commit *--no-verify*)",
       "Bash(rm -rf *)",
-      "Bash(rm -fr *)"
+      "Bash(rm -fr *)",
+      "PowerShell(git push * main)",
+      "PowerShell(git push * main *)",
+      "PowerShell(git push *:main)",
+      "PowerShell(git push *:main *)",
+      "PowerShell(git push *--force*)",
+      "PowerShell(git push -f*)",
+      "PowerShell(git push * -f)",
+      "PowerShell(git push * -f *)",
+      "PowerShell(git push *--no-verify*)",
+      "PowerShell(git commit *--no-verify*)",
+      "PowerShell(Remove-Item *-Recurse*-Force*)"
     ]
   },
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash|PowerShell|Read|Grep|Write|Edit|MultiEdit",
+        "matcher": "Bash|PowerShell|Monitor|Read|Grep|Write|Edit|MultiEdit",
         "hooks": [
           {
             "type": "command",
             "command": "python -c \"import os, runpy; runpy.run_path(os.path.join(os.environ.get('CLAUDE_PROJECT_DIR', '.'), '.claude', 'hooks', 'claude_code.py'), run_name='__main__')\"",
-            "timeout": 20
+            "timeout": 30
           }
         ]
       }
