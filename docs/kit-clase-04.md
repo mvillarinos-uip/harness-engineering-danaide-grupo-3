@@ -21,8 +21,8 @@ Los hooks nuevos van con `failClosed: true`: si el script se rompe, Grok Build f
 `spec_primero` sigue fallando abierto: es un freno de equipo, no un control de seguridad. Los hooks
 no sustituyen los permisos ni el aislamiento del entorno y solo cubren los eventos que interceptan.
 
-El gate de trazabilidad vincula por número, no por fase: un `test_r3` de MDA-1 puede contar para
-MDA-2. Revisar fase, requisito y contenido de cada test en el PR. La eval comprueba señales de forma,
+El gate de trazabilidad vincula por número, no por fase, salvo que el `tasks.md` de la fase traiga su
+tabla de trazabilidad: sin tabla, un `test_r3` de MDA-1 puede contar para MDA-2. Revisar fase, requisito y contenido de cada test en el PR. La eval comprueba señales de forma,
 no garantiza calidad. Gitleaks ayuda a detectar posibles secretos, pero no garantiza encontrarlos todos.
 Para bloquear el merge, exigir el check correspondiente en la configuración del repositorio.
 

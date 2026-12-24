@@ -1,5 +1,6 @@
 # Entornos virtuales y caches de Python
 .venv/
+.venv-inspect/
 __pycache__/
 *.py[cod]
 *.pyo
@@ -19,6 +20,9 @@ htmlcov/
 .cursor/mcp.json
 .claude/settings.local.json
 
+# Logs de Inspect (eval de la clase 5): guardan todo lo que se le mandó al modelo
+logs/
+
 # Claves y certificados (los mismos patrones que .cursorignore)
 *.pem
 *.key
@@ -27,3 +31,6 @@ secrets/
 # Editores / SO
 .DS_Store
 Thumbs.db
+
+# Worktrees de Claude Code (EnterWorktree, subagentes con isolation: worktree, la app de escritorio)
+.claude/worktrees/
