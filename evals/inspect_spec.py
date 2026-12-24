@@ -15,6 +15,7 @@ Uso (desde la raíz del repo):
     inspect eval evals/inspect_spec.py --model openai/<modelo>
     inspect eval evals/inspect_spec.py --model openai/<modelo> --limit 2       # solo dos historias
     inspect eval evals/inspect_spec.py --model openai/<a> --model-role grader=anthropic/<b>
+    inspect eval evals/inspect_spec.py --model openai/<modelo> -T reglas=grupo  # la skill del grupo
     inspect view                             # abre los logs de ./logs en el navegador
 
 Prueba sin clave ni costo (el modelo de prueba devuelve siempre el mismo texto):
@@ -70,6 +71,34 @@ sin tablas ("- R1: Cuando ..., el sistema debe ..."). Cada uno lleva un id R1, R
 escribe en forma EARS, con el sistema como sujeto y un verbo de obligación ("When ..., the system
 shall ..." o "Cuando ..., el sistema debe ..."). Si una historia necesita más de 12 criterios, se
 parte en dos fases y se dice en Preguntas abiertas."""
+
+# Las reglas de escritura de la skill de specs del grupo (.cursor/skills/siguiente-fase/SKILL.md: el
+# formato de criterios del encabezado, los pasos 5 y 6 y «Tamaño»), sin rama, archivos ni backlog.
+# Dos adaptaciones, porque acá hay una sola llamada y ningún archivo: lo que la skill le preguntaría
+# al equipo va a Preguntas abiertas, y la propuesta de partir la fase también (no hay backlog).
+# Nada más: si se le agregan reglas que la skill no tiene, se mide otra cosa.
+REGLAS_GRUPO = """Sos parte de un equipo que trabaja con Spec-Driven Development y escribís el spec de
+una fase. No planificás ni escribís código. El spec tiene esta estructura:
+
+# Spec NNN · <título>
+- **Historia de Jira:** MDA-n · <título>
+## Contexto y problema
+## Historias
+## Criterios de aceptación
+- **R1.** CUANDO <evento>, el sistema DEBE <respuesta>.
+## Fuera de alcance
+## Preguntas abiertas
+
+Criterios en español (CUANDO / MIENTRAS / DONDE / SI ... ENTONCES ..., el sistema DEBE). Un solo
+DEBE por criterio. Ids R1, R2... correlativos y estables. Si un criterio no se puede testear,
+reescribilo o pasalo a Preguntas abiertas. Sin decisiones de stack: eso va en el plan. Las preguntas
+de stack son de la constitución y las de diseño técnico, del plan: no van en el spec. Lo que la
+historia no resuelve se le preguntaría al equipo: como acá no hay entrevista, va a Preguntas
+abiertas. Si el spec pasa de unos 12 criterios, proponé partir la fase en dos y decilo en Preguntas
+abiertas."""
+
+# Qué reglas recibe el modelo: -T reglas=kit (por defecto) o -T reglas=grupo. Mismo set, mismo juez.
+REGLAS = {"kit": CONSTITUCION, "grupo": REGLAS_GRUPO}
 
 # Lo que mira el juez: lo que la eval determinista no puede leer. Un punto por ítem, cada uno con
 # su nota, para que dos specs que «cumplen en parte» se distingan por lo que les falta.
@@ -162,7 +191,10 @@ def juez():
 
 
 @task
-def specs():
+def specs(reglas: str = "kit"):
+    """reglas: «kit» (las genéricas del kit) o «grupo» (las de la skill siguiente-fase)."""
+    if reglas not in REGLAS:
+        raise ValueError(f"reglas tiene que ser {' o '.join(REGLAS)}; llegó {reglas!r}")
     dataset = [
         Sample(
             id=clave,
@@ -173,6 +205,6 @@ def specs():
     ]
     return Task(
         dataset=dataset,
-        solver=[system_message(CONSTITUCION), generate()],
+        solver=[system_message(REGLAS[reglas]), generate()],
         scorer=[forma(), juez()],
     )
