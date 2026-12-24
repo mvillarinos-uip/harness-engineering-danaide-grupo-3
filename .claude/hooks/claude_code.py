@@ -46,7 +46,8 @@ ESCRITURAS = ("Write", "Edit", "MultiEdit")
 # Archivos de ejemplo para ver si un glob de Grep alcanza un secreto. Qué es secreto lo decide
 # contexto: de estos, cuentan los que contexto niega. Si contexto suma un patrón, sumar un ejemplo.
 SECRETOS_DE_EJEMPLO = (".env", ".env.local", "config/.env", "secrets/token", "secret/token", "clave.pem",
-                       "clave.key", "cert.p12", "cert.pfx", ".npmrc", ".pypirc", ".netrc", "mcp.json")
+                       "certs/clave.pem", "clave.key", "cert.p12", "cert.pfx", ".npmrc", "config/.npmrc",
+                       ".pypirc", ".netrc", "mcp.json", ".cursor/mcp.json")
 
 
 def proyecto():
@@ -112,6 +113,18 @@ def contexto(ruta):
     return ("deny", f"Hook contexto: el agente no lee ni edita {motivo} ({ruta}).") if permiso == "deny" else (None, "")
 
 
+def patrones(glob):
+    """Los patrones de un glob de Grep: Claude Code los separa por espacios y por comas fuera de llaves."""
+    partes, actual, nivel = [], "", 0
+    for caracter in glob:
+        nivel += {"{": 1, "}": -1}.get(caracter, 0)
+        if nivel <= 0 and (caracter == "," or caracter.isspace()):
+            partes, actual, nivel = partes + [actual] * bool(actual), "", 0
+        else:
+            actual += caracter
+    return partes + [actual] * bool(actual)
+
+
 def expandir(glob):
     """Las alternativas de un glob con llaves: «{.env,x}» da «.env» y «x»."""
     llaves = re.search(r"\{([^{}]*)\}", glob)
@@ -122,10 +135,9 @@ def expandir(glob):
 
 def glob_de_grep(glob):
     """rg --glob pasa por encima de .gitignore y de los archivos ocultos: «.env*» lee el .env."""
-    if glob.startswith("!"):  # en rg, «!» excluye
-        return None, ""
     modulo = hook("contexto")
-    for patron in (p.lower() for p in expandir(glob)):
+    incluidos = [p for p in patrones(glob) if not p.startswith("!")]  # en rg, «!» excluye
+    for patron in (alternativa.lower() for p in incluidos for alternativa in expandir(p)):
         for nombre in SECRETOS_DE_EJEMPLO:
             objetivo = nombre if "/" in patron else nombre.rsplit("/", 1)[-1]  # sin «/», rg mira el nombre
             if fnmatch.fnmatchcase(objetivo, patron) and modulo.decidir(nombre)[0] == "deny":

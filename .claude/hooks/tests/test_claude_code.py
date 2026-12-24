@@ -139,13 +139,17 @@ def test_grep_comun_no_objeta():
     assert decision(evento("Grep", pattern="def ", path=str(REPO / "app"))) is None
 
 
-# rg --glob pasa por encima de .gitignore y de los ocultos: con «.env*», Grep lee el .env.
-@pytest.mark.parametrize("glob", [".env*", "*.env*", "{.env,*.py}", "**/.env", "secrets/*", "*"])
+# rg --glob pasa por encima de .gitignore y de los ocultos: con «.env*», Grep lee el .env. Claude Code
+# separa los patrones por espacios y comas fuera de llaves. «*.json» alcanza un mcp.json: se frena,
+# aunque eso también frene buscar en todos los JSON (Límites conocidos del PR).
+@pytest.mark.parametrize("glob", [".env*", "*.env*", "{.env,*.py}", "**/.env", "secrets/*", "*",
+                                  "*.py .env*", "*.py,.env*", "*.json", "**/*.json"])
 def test_un_glob_de_grep_que_alcanza_secretos_se_frena(glob):
     assert decision(evento("Grep", pattern="clave", path=str(REPO), glob=glob)) == "deny"
 
 
-@pytest.mark.parametrize("glob", ["*.py", "**/*.md", "!.env*", "*.example", "tests/**"])
+@pytest.mark.parametrize("glob", ["*.py", "**/*.md", "!.env*", "*.example", "tests/**", "*.{py,md}", "*.py !.env*",
+                                  ".claude/*.json"])
 def test_un_glob_de_grep_comun_no_objeta(glob):
     assert decision(evento("Grep", pattern="def ", path=str(REPO), glob=glob)) is None
 
