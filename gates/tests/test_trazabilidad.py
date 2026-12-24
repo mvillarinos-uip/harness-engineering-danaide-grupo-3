@@ -67,3 +67,13 @@ def test_spec_por_encabezado_sin_link(repo):
 def test_sin_backlog_pasa(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     assert trazabilidad.main() == 0
+
+
+def test_los_tests_del_entorno_de_inspect_no_cuentan(repo):
+    # .venv-inspect (kit de la clase 5) va en la raíz: un test_r<n> de una dependencia no cubre nada.
+    backlog(repo, "x")
+    (repo / "tests/test_tickets.py").write_text("def test_r1_crea():\n    pass\n", encoding="utf-8")
+    paquete = repo / ".venv-inspect/Lib/site-packages/algo"
+    paquete.mkdir(parents=True)
+    (paquete / "test_algo.py").write_text("def test_r2_ajeno():\n    pass\n", encoding="utf-8")
+    assert trazabilidad.main() == 1
