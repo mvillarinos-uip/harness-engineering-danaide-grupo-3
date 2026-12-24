@@ -34,7 +34,7 @@ En Linux o macOS, el Python del entorno es `.venv/bin/python`.
 - Un test por criterio, con su id: `test_r<n>_<qué verifica>`. Se escribe primero y se ve fallar antes del código.
 - PR al `main` del fork del grupo: `gh pr create --repo <usuario>/<fork> --base main`, con la tabla criterio → test, revisado por otra persona.
 - Fase nueva: `/siguiente-fase`. Fase terminada: `/cerrar-fase`. Antes de abrir el PR: subagente `revisor`.
-- Un check del CI en rojo es un hallazgo: se arregla o se anota en el PR. No se desactiva el gate. Una fase con criterios sin test no se cierra (`/cerrar-fase`).
+- Un check del CI en rojo es un hallazgo: se arregla. Si el que está mal es el gate, se anota en el PR y el gate se corrige en un PR propio, con acuerdo del equipo. No se desactiva el gate. Una fase con criterios sin test no se cierra (`/cerrar-fase`).
 - Si el spec o el plan no alcanzan para decidir, preguntá: no inventes.
 
 ## Qué no se toca
