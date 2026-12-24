@@ -18,7 +18,7 @@ Python 3.12 + FastAPI · PostgreSQL (SQLite en los tests) · pytest · Docker Co
 - Primero el test. Cada criterio `R<n>` del spec tiene al menos un test con el mismo id.
 - Todo cambio entra por pull request, con revisión humana de otra persona del equipo.
 - Fechas y horas siempre en UTC.
-- Todavía no hay gates automáticos acordados (lint, CI): no se agregan hasta acordarlos.
+- Para mergear a `main`, los gates del CI (hoy: trazabilidad, eval de los specs, secretos, y tests con lint) tienen que estar en verde. Un gate en rojo se arregla. Los gates se agregan, se cambian o se sacan por PR, con acuerdo del equipo; no se desactivan para que pase un PR.
 
 ## Seguridad y datos
 
