@@ -1,0 +1,7 @@
+# Eval de specs con Inspect (clase 5). Versiones con las que se probó el kit.
+# Va en un entorno virtual propio (.venv-inspect), separado del de la API.
+inspect-ai==0.3.297
+# Un paquete por proveedor: alcanza con el del modelo que usen.
+openai==3.71.0
+anthropic==2.21.0
+xai-sdk==1.21.0
