@@ -16,7 +16,7 @@ from pathlib import Path
 
 BACKLOG = Path("specs/backlog.md")
 # Carpetas que no son del proyecto: el kit trae sus propios tests con nombres test_r<n>.
-EXCLUIR = (".cursor", ".git", "gates", "evals", ".venv", ".venv-inspect", "venv", "node_modules")
+EXCLUIR = (".cursor", ".claude", ".git", "gates", "evals", ".venv", ".venv-inspect", "venv", "node_modules")
 
 FASE = re.compile(r"^\s*[-*]\s+\[(?P<marca>[ xX])\]\s+(?P<resto>.*)$", re.M)
 CLAVE = re.compile(r"MDA-\d+", re.I)
