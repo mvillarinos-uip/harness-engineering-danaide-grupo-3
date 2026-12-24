@@ -44,7 +44,7 @@ propuesta, y qué hicimos con ella.
 | Tema | Qué propuso el agente | Qué decidimos | Dónde quedó |
 |---|---|---|---|
 | Orden del backlog | Ordenar por dependencias, no por número de Jira | Aceptado: 1, 2, 3, 4, 5, 6, 7 | `specs/backlog.md` (Por qué este orden) |
-| Dependencia de MDA-5 | MDA-5 dependía solo de MDA-2 | La sumamos a MDA-3: no se escala un ticket cerrado | `specs/backlog.md`, revisión del spec 005 |
+| Dependencia de MDA-5 | MDA-5 dependía solo de  | La sumamos a MDA-3: no se escala un ticket cerrado | `specs/backlog.md`, revisión del spec 005 |
 | Replanning hacia MDA-6 | Dos caminos: orden actual difiriendo MDA-7, o diferir también MDA-3 recortando criterios de 004 y 005. Recomendó el primero | Orden actual, solo MDA-7 diferida | `specs/backlog.md` (Replanning) |
 
 ### Specs
@@ -62,7 +62,7 @@ propuesta, y qué hicimos con ella.
 
 | Fase | Decisión del agente | Qué hicimos |
 |---|---|---|
-| MDA-2 | _(completar desde `specs/002-asignar-responder/plan.md`)_ | Segunda escucha: reforzamos tests y la nota de migración |
+| MDA-2 | Responsable como columna nueva en `tickets` y respuestas en una tabla aparte; cambio de esquema sin migraciones, con nota de `ALTER TABLE`; `409` (no `403`) si no hay responsable o si responde otra persona; tests en archivos propios, porque el gate vincula por número y no por fase; dos tests de MDA-1 actualizados en un commit aparte | Segunda escucha: reforzamos tests y la nota de migración |
 | MDA-3 a MDA-5 | Cada cambio de esquema sin migraciones, con nota de `ALTER TABLE` en el README; tests de fases anteriores actualizados en commits aparte | _(confirmar en la revisión de los PR)_ |
 | MDA-6 | Proceso aparte cada minuto (no calcular al consultar, no dentro de la API); tabla `marcas_sla` única por ticket y SLA para no escalar dos veces; reusar `escalar()` de MDA-5 | _(confirmar en la revisión del PR)_ |
 
