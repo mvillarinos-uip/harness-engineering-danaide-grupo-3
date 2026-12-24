@@ -73,10 +73,14 @@ shall ..." o "Cuando ..., el sistema debe ..."). Si una historia necesita más d
 parte en dos fases y se dice en Preguntas abiertas."""
 
 # Las reglas de escritura de la skill de specs del grupo (.cursor/skills/siguiente-fase/SKILL.md: el
-# formato de criterios del encabezado, los pasos 5 y 6 y «Tamaño»), sin rama, archivos ni backlog.
+# formato de criterios del encabezado, los pasos 5 a 7 y «Tamaño»), sin rama, archivos ni backlog.
 # Dos adaptaciones, porque acá hay una sola llamada y ningún archivo: lo que la skill le preguntaría
-# al equipo va a Preguntas abiertas, y la propuesta de partir la fase también (no hay backlog).
-# Nada más: si se le agregan reglas que la skill no tiene, se mide otra cosa.
+# al equipo va a Preguntas abiertas, como lo que queda sin respuesta en su paso 7, y la propuesta de
+# partir la fase también (no hay backlog). Nada más: si se le agregan reglas que la skill no tiene, se
+# mide otra cosa. Tampoco entran el ejemplar (specs/001-tickets/spec.md) ni la constitución que la
+# skill manda a leer. Es una copia: si cambia la skill, se actualiza acá (la skill lo recuerda).
+# docs/kit-clase-05.md propone reemplazar CONSTITUCION; acá se suma una variante, para comparar las
+# dos con el mismo set y el mismo juez.
 REGLAS_GRUPO = """Sos parte de un equipo que trabaja con Spec-Driven Development y escribís el spec de
 una fase. No planificás ni escribís código. El spec tiene esta estructura:
 
@@ -92,8 +96,8 @@ una fase. No planificás ni escribís código. El spec tiene esta estructura:
 Criterios en español (CUANDO / MIENTRAS / DONDE / SI ... ENTONCES ..., el sistema DEBE). Un solo
 DEBE por criterio. Ids R1, R2... correlativos y estables. Si un criterio no se puede testear,
 reescribilo o pasalo a Preguntas abiertas. Sin decisiones de stack: eso va en el plan. Las preguntas
-de stack son de la constitución y las de diseño técnico, del plan: no van en el spec. Lo que la
-historia no resuelve se le preguntaría al equipo: como acá no hay entrevista, va a Preguntas
+de stack son de la constitución y las de diseño técnico, del plan: no van a Preguntas abiertas. Lo
+que la historia no resuelve se le preguntaría al equipo: como acá no hay entrevista, va a Preguntas
 abiertas. Si el spec pasa de unos 12 criterios, proponé partir la fase en dos y decilo en Preguntas
 abiertas."""
 
@@ -191,8 +195,10 @@ def juez():
 
 
 @task
-def specs(reglas: str = "kit"):
+def specs(reglas: str = "kit", **otros):
     """reglas: «kit» (las genéricas del kit) o «grupo» (las de la skill siguiente-fase)."""
+    if otros:  # sin esto, Inspect avisa y corre «kit»: -T regla=grupo mediría lo que no es
+        raise ValueError(f"parámetros desconocidos: {', '.join(otros)}; el único es reglas")
     if reglas not in REGLAS:
         raise ValueError(f"reglas tiene que ser {' o '.join(REGLAS)}; llegó {reglas!r}")
     dataset = [
