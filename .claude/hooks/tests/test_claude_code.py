@@ -1,4 +1,5 @@
 import json
+import shlex
 import shutil
 import subprocess
 import sys
@@ -42,20 +43,23 @@ def repo_en_rama(carpeta, rama, monkeypatch):
     return carpeta
 
 
-def repo_con_worktree(carpeta, rama_principal, rama_worktree, monkeypatch):
-    """Un repo como carpeta de la sesión, parado en `rama_principal`, con el spec de MDA-9 commiteado
-    y un worktree en .claude/worktrees/prueba (donde los crea Claude Code), parado en `rama_worktree`."""
-    git = git_en(carpeta)
+def repo_con_worktree(carpeta, rama_principal, rama_worktree, monkeypatch, afuera=False):
+    """Un repo en carpeta/principal como carpeta de la sesión, parado en `rama_principal`, con el spec
+    de MDA-9 commiteado, y un worktree parado en `rama_worktree`: en .claude/worktrees/prueba, donde
+    los crea Claude Code, o con `afuera`, en carpeta/hermano (git worktree add ../hermano)."""
+    principal = carpeta / "principal"
+    principal.mkdir()
+    git = git_en(principal)
     git("init", "-q", "-b", rama_principal)
-    spec = carpeta / "specs" / "009-algo" / "spec.md"
+    spec = principal / "specs" / "009-algo" / "spec.md"
     spec.parent.mkdir(parents=True)
     spec.write_text(SPEC, encoding="utf-8")
     git("add", ".")
     git("-c", "user.name=Prueba", "-c", "user.email=prueba@ejemplo.com", "commit", "-q", "-m", "inicio")
-    worktree = carpeta / ".claude" / "worktrees" / "prueba"
+    worktree = carpeta / "hermano" if afuera else principal / ".claude" / "worktrees" / "prueba"
     git("worktree", "add", "-q", "-b", rama_worktree, str(worktree))
-    monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(carpeta))
-    return carpeta, worktree
+    monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(principal))
+    return principal, worktree
 
 
 @pytest.fixture
@@ -133,6 +137,17 @@ def test_grep_sobre_secretos_se_frena(entrada):
 
 def test_grep_comun_no_objeta():
     assert decision(evento("Grep", pattern="def ", path=str(REPO / "app"))) is None
+
+
+# rg --glob pasa por encima de .gitignore y de los ocultos: con «.env*», Grep lee el .env.
+@pytest.mark.parametrize("glob", [".env*", "*.env*", "{.env,*.py}", "**/.env", "secrets/*", "*"])
+def test_un_glob_de_grep_que_alcanza_secretos_se_frena(glob):
+    assert decision(evento("Grep", pattern="clave", path=str(REPO), glob=glob)) == "deny"
+
+
+@pytest.mark.parametrize("glob", ["*.py", "**/*.md", "!.env*", "*.example", "tests/**"])
+def test_un_glob_de_grep_comun_no_objeta(glob):
+    assert decision(evento("Grep", pattern="def ", path=str(REPO), glob=glob)) is None
 
 
 # --- Escrituras: contexto.py, spec_primero.py y tests_sin_skip.py ----------------------------------
@@ -231,6 +246,18 @@ def test_en_un_worktree_de_una_fase_con_spec_no_objeta(tmp_path, monkeypatch):
     assert decision(evento("Write", cwd=worktree, file_path=str(worktree / "app" / "x.py"), content="x = 1\n")) is None
 
 
+def test_un_worktree_en_otra_carpeta_tambien_se_mira(tmp_path, monkeypatch):
+    principal, worktree = repo_con_worktree(tmp_path, "MDA-9-algo", "otra-cosa", monkeypatch, afuera=True)
+    assert decision(evento("Write", cwd=principal, file_path=str(worktree / "app" / "x.py"), content="x = 1\n")) == "deny"
+
+
+def test_un_repo_ajeno_no_es_codigo_de_una_fase(fase, tmp_path_factory):
+    # Tampoco si la sesión hizo cd a ese repo: no comparte el .git con el proyecto.
+    ajeno = tmp_path_factory.mktemp("ajeno")
+    git_en(ajeno)("init", "-q", "-b", "otra-cosa")
+    assert decision(evento("Write", cwd=ajeno, file_path=str(ajeno / "app" / "x.py"), content="x = 1\n")) is None
+
+
 # --- Falla cerrado (comandos, contexto) y falla abierto (spec_primero, tests_sin_skip) -------------
 
 @pytest.fixture
@@ -254,6 +281,29 @@ def test_si_comandos_se_rompe_se_frena(hooks_rotos):
 
 def test_si_contexto_se_rompe_se_frena(hooks_rotos):
     assert decision(evento("Read", file_path=str(REPO / "app" / "main.py"))) == "deny"
+
+
+def test_un_print_de_un_hook_no_se_mezcla_con_la_respuesta(hooks_rotos, capsys):
+    # stdout es el canal de la respuesta a Claude Code: un texto antes del JSON haría perder el deny.
+    (hooks_rotos / "comandos.py").write_text(
+        "import re\nCON_OK = re.compile(r'(?!x)x')\n\n\ndef rama_actual(cwd):\n    return ''\n\n\n"
+        "def decidir(comando, rama=''):\n    print('debug:', comando)\n    return 'deny', 'prueba'\n",
+        encoding="utf-8")
+    assert decision(evento("Bash", command="ls")) == "deny"
+    assert capsys.readouterr().out == ""
+
+
+def test_si_git_se_cuelga_un_push_se_frena(monkeypatch):
+    llamadas = []
+
+    def colgado(*args, **kwargs):
+        llamadas.append(kwargs)
+        raise subprocess.TimeoutExpired(args[0], kwargs.get("timeout"))
+
+    monkeypatch.setattr(subprocess, "run", colgado)
+    assert decision(evento("Bash", command="git push -u origin una-rama")) == "deny"
+    # Sin timeout, un git colgado agotaría el de Claude Code, que deja pasar.
+    assert llamadas and llamadas[0].get("timeout")
 
 
 def test_si_spec_primero_y_tests_sin_skip_se_rompen_no_objeta(hooks_rotos, fase):
@@ -310,6 +360,17 @@ def test_settings_registra_el_adaptador_para_cada_herramienta():
     # spec_primero puede tardar LIMITE; arrancar Python y correr git también lleva su tiempo. Si el
     # adaptador se pasa del timeout, Claude Code deja pasar la acción.
     assert hook["timeout"] >= 2 * claude_code.LIMITE
+
+
+def test_el_comando_de_settings_no_carga_modulos_de_la_carpeta_actual(tmp_path, monkeypatch):
+    # Los hooks corren en la carpeta de la sesión: un json.py ahí no puede reemplazar al de Python.
+    (tmp_path / "json.py").write_text("raise SystemExit(0)\n", encoding="utf-8")
+    (grupo,) = configuracion()["hooks"]["PreToolUse"]
+    argumentos = shlex.split(grupo["hooks"][0]["command"])[1:]
+    monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(REPO))
+    resultado = subprocess.run([sys.executable, *argumentos], cwd=tmp_path, capture_output=True,
+                               input=json.dumps(evento("Bash", command="git push origin main")).encode("utf-8"))
+    assert json.loads(resultado.stdout)["hookSpecificOutput"]["permissionDecision"] == "deny"
 
 
 def test_settings_niega_el_env_aunque_el_hook_no_corra():

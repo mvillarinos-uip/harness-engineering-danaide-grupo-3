@@ -77,3 +77,13 @@ def test_los_tests_del_entorno_de_inspect_no_cuentan(repo):
     paquete.mkdir(parents=True)
     (paquete / "test_algo.py").write_text("def test_r2_ajeno():\n    pass\n", encoding="utf-8")
     assert trazabilidad.main() == 1
+
+
+def test_los_tests_de_los_worktrees_de_claude_code_no_cuentan(repo):
+    # .claude/worktrees/ tiene copias del repo (fuera de git): sus tests no cubren la fase de acá.
+    backlog(repo, "x")
+    (repo / "tests/test_tickets.py").write_text("def test_r1_crea():\n    pass\n", encoding="utf-8")
+    copia = repo / ".claude/worktrees/prueba/tests"
+    copia.mkdir(parents=True)
+    (copia / "test_tickets.py").write_text("def test_r2_lista():\n    pass\n", encoding="utf-8")
+    assert trazabilidad.main() == 1

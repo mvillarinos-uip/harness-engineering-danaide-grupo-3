@@ -51,7 +51,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python -c \"import os, runpy; runpy.run_path(os.path.join(os.environ.get('CLAUDE_PROJECT_DIR', '.'), '.claude', 'hooks', 'claude_code.py'), run_name='__main__')\"",
+            "command": "python -I -c \"import os, runpy; runpy.run_path(os.path.join(os.environ.get('CLAUDE_PROJECT_DIR', '.'), '.claude', 'hooks', 'claude_code.py'), run_name='__main__')\"",
             "timeout": 30
           }
         ]

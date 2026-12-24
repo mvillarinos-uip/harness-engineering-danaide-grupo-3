@@ -4,13 +4,15 @@ No duplica reglas: usa las funciones `decidir` de los hooks de Cursor y, para sp
 la tiene), corre el script. Si una regla cambia, se cambia en .cursor/hooks/.
 
 - Bash, PowerShell y Monitor: comandos (nunca, con OK, solo). Falla cerrado, como en Cursor.
-- Read y Grep: contexto (los secretos no entran al contexto). Falla cerrado.
+- Read y Grep: contexto (los secretos no entran al contexto). Falla cerrado. En Grep también mira si
+  el glob alcanza un archivo con secretos: rg --glob pasa por encima de .gitignore y de los ocultos.
 - Write, Edit y MultiEdit: contexto (los secretos tampoco se editan; falla cerrado), spec_primero y
   tests_sin_skip (fallan abierto, como en Cursor). Estos dos miran el archivo dentro de su repo: un
-  worktree, como los de .claude/worktrees/, se mira con su propia rama y sus specs, y un archivo
-  fuera del proyecto no es código de una fase. En Edit y MultiEdit, tests_sin_skip recibe las
+  worktree del proyecto (en .claude/worktrees/ o en otra carpeta) se mira con su propia rama y sus
+  specs, y un archivo de otro repo o fuera de todo repo no es código de una fase. En Edit y MultiEdit, tests_sin_skip recibe las
   líneas completas donde cambia algo. Sacar un skip no se frena.
 
+Los hooks de Cursor corren con stdout desviado a stderr: un print suyo no se mezcla con la respuesta.
 Responde por stdout con hookSpecificOutput.permissionDecision: «deny» frena y «ask» le pregunta a
 la persona. Si ningún hook objeta, no responde nada y sigue el flujo normal de permisos de Claude
 Code: este hook frena, no autoriza.
@@ -19,14 +21,18 @@ Code: este hook frena, no autoriza.
 del timeout de settings.json, Claude Code deja pasar la acción (así trata los errores de un hook,
 salvo con onFailure: block). Para ese caso quedan las reglas deny de settings.json.
 
-En .claude/settings.json se registra con `python -c` y runpy, para que funcione con Git Bash o
-PowerShell (los shells de Claude Code en Windows) y desde cualquier carpeta.
+En .claude/settings.json se registra con `python -I -c` y runpy, para que funcione con Git Bash o
+PowerShell (los shells de Claude Code en Windows) y desde cualquier carpeta. -I hace que no cargue
+módulos de la carpeta actual: un json.py ahí podría dejar pasar todo.
 
 Probado con eventos sintéticos (tests/) y no dentro de una sesión de Claude Code.
 """
+import contextlib
+import fnmatch
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -37,6 +43,10 @@ LIMITE = 10  # segundos para spec_primero, el único hook que corre como proceso
 COMANDOS = ("Bash", "PowerShell", "Monitor")
 LECTURAS = ("Read", "Grep")
 ESCRITURAS = ("Write", "Edit", "MultiEdit")
+# Archivos de ejemplo para ver si un glob de Grep alcanza un secreto. Qué es secreto lo decide
+# contexto: de estos, cuentan los que contexto niega. Si contexto suma un patrón, sumar un ejemplo.
+SECRETOS_DE_EJEMPLO = (".env", ".env.local", "config/.env", "secrets/token", "secret/token", "clave.pem",
+                       "clave.key", "cert.p12", "cert.pfx", ".npmrc", ".pypirc", ".netrc", "mcp.json")
 
 
 def proyecto():
@@ -52,21 +62,29 @@ def repo_de(carpeta):
     return None
 
 
-def ubicar(ruta, cwd):
-    """(raíz, ruta relativa) del archivo en su repo, o None si no es de este proyecto.
+def directorio_comun(raiz):
+    """El .git que comparten un repo y sus worktrees (lo que da `git rev-parse --git-common-dir`)."""
+    git = raiz / ".git"
+    if git.is_dir():
+        return git.resolve()
+    gitdir = Path(git.read_text(encoding="utf-8").split("gitdir:", 1)[1].strip())  # un worktree
+    gitdir = gitdir if gitdir.is_absolute() else raiz / gitdir
+    comun = gitdir / "commondir"
+    return (gitdir / comun.read_text(encoding="utf-8").strip()).resolve() if comun.is_file() else gitdir.resolve()
 
-    Es del proyecto si su repo es la carpeta de la sesión, queda adentro (los worktrees de
-    .claude/worktrees/) o es el repo del cwd (una sesión que entró a un worktree). La raíz es de
-    donde spec_primero toma la rama y los specs: la del worktree, no la del checkout principal.
+
+def ubicar(ruta, cwd):
+    """(raíz, ruta relativa) del archivo en su repo o worktree, o None si no es de este proyecto.
+
+    Es del proyecto si comparte el .git con la carpeta de la sesión: el checkout principal o
+    cualquiera de sus worktrees, en .claude/worktrees/ o en otra carpeta. La raíz es de donde
+    spec_primero toma la rama y los specs: la del worktree, no la del checkout principal.
     """
     archivo = (Path(cwd) / ruta).resolve()  # si la ruta es absoluta, queda la ruta
-    raiz = repo_de(archivo.parent)
-    if raiz is None:
+    raiz, base = repo_de(archivo.parent), repo_de(proyecto())
+    if raiz is None or base is None or directorio_comun(raiz) != directorio_comun(base):
         return None
-    base = proyecto()
-    if raiz == base or base in raiz.parents or raiz == repo_de(Path(cwd).resolve()):
-        return raiz, archivo.relative_to(raiz).as_posix()
-    return None
+    return raiz, archivo.relative_to(raiz).as_posix()
 
 
 def hook(nombre):
@@ -92,6 +110,28 @@ def comandos(comando, cwd):
 def contexto(ruta):
     permiso, motivo = hook("contexto").decidir(ruta)
     return ("deny", f"Hook contexto: el agente no lee ni edita {motivo} ({ruta}).") if permiso == "deny" else (None, "")
+
+
+def expandir(glob):
+    """Las alternativas de un glob con llaves: «{.env,x}» da «.env» y «x»."""
+    llaves = re.search(r"\{([^{}]*)\}", glob)
+    if not llaves:
+        return [glob]
+    return [g for opcion in llaves.group(1).split(",") for g in expandir(glob[:llaves.start()] + opcion + glob[llaves.end():])]
+
+
+def glob_de_grep(glob):
+    """rg --glob pasa por encima de .gitignore y de los archivos ocultos: «.env*» lee el .env."""
+    if glob.startswith("!"):  # en rg, «!» excluye
+        return None, ""
+    modulo = hook("contexto")
+    for patron in (p.lower() for p in expandir(glob)):
+        for nombre in SECRETOS_DE_EJEMPLO:
+            objetivo = nombre if "/" in patron else nombre.rsplit("/", 1)[-1]  # sin «/», rg mira el nombre
+            if fnmatch.fnmatchcase(objetivo, patron) and modulo.decidir(nombre)[0] == "deny":
+                return "deny", (f"Hook contexto: el glob {glob!r} de Grep alcanza archivos con secretos "
+                                f"(por ejemplo {nombre}). Buscá con un glob más acotado.")
+    return None, ""
 
 
 def spec_primero(ruta, raiz):
@@ -154,7 +194,8 @@ def tests_sin_skip(herramienta, entrada, raiz, ruta):
 def cerrado(nombre, funcion, *args):
     """Un hook que falla cerrado: si no puede decidir, se frena."""
     try:
-        return funcion(*args)
+        with contextlib.redirect_stdout(sys.stderr):  # stdout es el canal de la respuesta
+            return funcion(*args)
     except Exception as error:
         return "deny", f"Hook {nombre}: no pudo decidir ({error}). Ante la duda, no se hace."
 
@@ -162,7 +203,8 @@ def cerrado(nombre, funcion, *args):
 def abierto(funcion, *args):
     """Un hook que falla abierto: si no puede decidir, no objeta (como en Cursor)."""
     try:
-        return funcion(*args)
+        with contextlib.redirect_stdout(sys.stderr):
+            return funcion(*args)
     except Exception:
         return None, ""
 
@@ -198,6 +240,8 @@ def decidir(evento):
             decision = cerrado("contexto", contexto, ruta)
             if decision[0]:
                 return decision
+        if herramienta == "Grep" and entrada.get("glob"):
+            return cerrado("contexto", glob_de_grep, entrada["glob"])
         return None, ""
 
     if herramienta in ESCRITURAS:
