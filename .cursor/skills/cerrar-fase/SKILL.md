@@ -33,12 +33,13 @@ de revisar.
    revisor debe leerlo y compararlo con el criterio. Los tests se vinculan por número de criterio, no
    por fase: con más de una fase, un `test_r1_...` de la anterior cuenta para el `R1` de la nueva. Si
    los ids se repiten entre specs, comprobar a mano que el test aprobado es de la fase que se cierra.
-   El gate de trazabilidad del CI sí vincula por fase cuando `tasks.md` trae la tabla del paso 5.
+   El gate de trazabilidad del CI, en cambio, usa la tabla de `tasks.md` del paso 5 cuando existe.
 5. **PR.** Escribir el cuerpo del PR, con las secciones del PR de MDA-1:
    - historia y link al spec, plan y tareas;
-   - la tabla de trazabilidad (criterio → test, con archivo y línea). La misma tabla va al final de
-     `tasks.md`, en la sección «Trazabilidad criterio → test», con una fila por criterio y cada test
-     como `` `archivo.py::test_r<n>_...` `` (ruta desde `tests/`, varios separados por `<br>`);
+   - la tabla de trazabilidad: una fila por criterio y cada test como `` `archivo.py::test_r<n>_...` ``
+     (ruta desde `tests/`, varios separados por `<br>`, sin números de línea). La misma tabla, con ese
+     formato, va al final de `tasks.md`, en la sección «Trazabilidad criterio → test»: es la que lee
+     el gate de trazabilidad;
    - decisiones del plan y cambios al spec: lo que el código descubrió y el spec no decía, y qué se
      hizo (reintentar, replanear o escalar);
    - validación: qué se corrió y qué **no** se verificó;

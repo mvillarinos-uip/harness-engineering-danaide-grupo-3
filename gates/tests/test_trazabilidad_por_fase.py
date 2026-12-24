@@ -121,3 +121,94 @@ def test_fase_sin_tachar_con_la_tabla_incompleta_solo_avisa(repo, capsys):
     assert trazabilidad.main() == 0
     salida = capsys.readouterr().out
     assert "sin test R1" in salida and "test_r1_marca" in salida
+
+
+# --- Formato de la tabla ------------------------------------------------------------------------
+
+def tabla(repo, filas, antes="## Trazabilidad criterio → test\n\n| Criterio | Tests |\n|---|---|\n", despues=""):
+    escribir(repo, "specs/006-sla/tasks.md", "# Tareas · 006\n\n" + antes + filas + despues)
+    return trazabilidad.tabla_de(Path("specs/006-sla/spec.md"))
+
+
+@pytest.mark.parametrize("celda", ["R1", "**R1**", "**R1.**", "R1.", "`R1`"])
+def test_el_id_de_la_fila_se_lee_con_negrita_punto_o_backticks(repo, celda):
+    assert tabla(repo, f"| {celda} | `test_sla.py::test_r1_marca` |\n") == {1: [("test_sla.py", "test_r1_marca")]}
+
+
+def test_una_subseccion_no_corta_la_tabla(repo):
+    leida = tabla(repo, "| R1 | `test_sla.py::test_r1_marca` |\n", antes="## Trazabilidad\n\n### Por criterio\n\n| Criterio | Tests |\n|---|---|\n")
+    assert leida == {1: [("test_sla.py", "test_r1_marca")]}
+
+
+def test_la_seccion_termina_en_el_titulo_siguiente_de_su_nivel(repo):
+    leida = tabla(repo, "| R1 | `test_sla.py::test_r1_marca` |\n", despues="\n## Notas\n\n| R2 | `test_sla.py::test_r2_otro` |\n")
+    assert leida == {1: [("test_sla.py", "test_r1_marca")]}
+
+
+def test_una_tabla_dentro_de_un_bloque_de_codigo_no_cuenta(repo):
+    leida = tabla(repo, "| R1 | `test_sla.py::test_r1_marca` |\n", despues="\n```\n## Trazabilidad\n| R2 | `test_sla.py::test_r2_otro` |\n```\n")
+    assert leida == {1: [("test_sla.py", "test_r1_marca")]}
+
+
+def test_una_seccion_sin_filas_legibles_frena_y_dice_donde(repo, capsys):
+    # El formato de la tabla del PR #2: nombre y línea, sin archivo.py::test.
+    backlog(repo, "x")
+    tabla(repo, "| R1 | `test_r1_marca` (tests/test_sla.py:3) |\n| R2 | `test_r2_escala` (:7) |\n")
+    escribir(repo, "tests/test_sla.py", TESTS_DE_LA_FASE)
+    assert trazabilidad.main() == 1
+    salida = capsys.readouterr().out
+    assert "specs/006-sla/tasks.md" in salida and "la fila R1 no tiene referencias" in salida
+
+
+def test_una_seccion_vacia_frena(repo, capsys):
+    backlog(repo, "x")
+    tabla(repo, "")
+    escribir(repo, "tests/test_sla.py", TESTS_DE_LA_FASE)
+    assert trazabilidad.main() == 1
+    assert "no tiene filas legibles" in capsys.readouterr().out
+
+
+def test_un_criterio_sin_fila_frena(repo, capsys):
+    backlog(repo, "x")
+    tabla(repo, "| R1 | `test_sla.py::test_r1_marca` |\n")
+    escribir(repo, "tests/test_sla.py", TESTS_DE_LA_FASE)
+    assert trazabilidad.main() == 1
+    assert "le faltan tests: R2" in capsys.readouterr().out
+
+
+# --- Qué cuenta como test definido --------------------------------------------------------------
+
+def cubre_r1(repo, referencia, codigo, archivo="tests/test_sla.py"):
+    tabla(repo, f"| R1 | `{referencia}` |\n")
+    escribir(repo, archivo, codigo)
+    return 1 in trazabilidad.tabla_de(Path("specs/006-sla/spec.md")) and not trazabilidad.revisar_tabla({1}, trazabilidad.tabla_de(Path("specs/006-sla/spec.md")))[0]
+
+
+def test_test_r10_no_cuenta_para_r1(repo):
+    assert not cubre_r1(repo, "test_sla.py::test_r10_otro", "def test_r10_otro():\n    pass\n")
+
+
+def test_un_test_de_varios_criterios_cuenta_para_cada_uno(repo):
+    assert cubre_r1(repo, "test_sla.py::test_r5_r1_marca", "def test_r5_r1_marca():\n    pass\n")
+
+
+def test_un_metodo_cuenta_con_su_clase_y_parametros(repo):
+    codigo = "class TestMarca:\n    def test_r1_marca(self, x):\n        pass\n"
+    assert cubre_r1(repo, "test_sla.py::TestMarca::test_r1_marca[alta]", codigo)
+
+
+def test_un_metodo_de_otra_clase_no_cuenta(repo):
+    codigo = "class TestMarca:\n    def test_r1_marca(self):\n        pass\n"
+    assert not cubre_r1(repo, "test_sla.py::OtraClase::test_r1_marca", codigo)
+
+
+def test_un_def_dentro_de_un_string_no_cuenta(repo):
+    assert not cubre_r1(repo, "test_sla.py::test_r1_marca", 'EJEMPLO = """\ndef test_r1_marca():\n    pass\n"""\n')
+
+
+def test_un_archivo_que_pytest_no_junta_no_cuenta(repo):
+    assert not cubre_r1(repo, "apoyo_sla.py::test_r1_marca", "def test_r1_marca():\n    pass\n", archivo="tests/apoyo_sla.py")
+
+
+def test_la_ruta_con_barras_invertidas_vale_en_cualquier_sistema(repo):
+    assert cubre_r1(repo, "tests\\test_sla.py::test_r1_marca", "def test_r1_marca():\n    pass\n")
