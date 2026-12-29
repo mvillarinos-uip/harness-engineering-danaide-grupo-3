@@ -14,6 +14,7 @@ API de tickets de soporte con SLA por prioridad y escalamiento (FastAPI + Postgr
 | `.cursor/skills/`, `.cursor/agents/` | `/siguiente-fase`, `/cerrar-fase` y el `revisor` | Al abrir o cerrar una fase |
 | `.cursor/hooks/`, `.cursorignore` | Frenos del agente: comandos, lectura de secretos, spec primero, tests sin skip | Si un hook frena una acción |
 | `.github/workflows/gates.yml`, `gates/`, `evals/` | Gates del CI: trazabilidad, eval del spec, secretos, lint y tests | Si un check del PR da rojo |
+| `evals/inspect_spec.py`, `docs/kit-clase-05.md` | Eval de specs con Inspect: un modelo escribe y un juez lo puntúa; `-T reglas=grupo` mide nuestra skill contra la del kit. A mano, no en el CI | Al cambiar la skill de specs o el modelo |
 | `docs/checklist-harness-seguro.md` | Controles de seguridad del harness y dónde está cada uno | Al tocar permisos, hooks o el CI |
 | `docs/mcp-github.md` | Leer historias por MCP (opcional) | Solo si se conecta el MCP |
 
