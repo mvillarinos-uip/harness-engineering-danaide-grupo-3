@@ -43,8 +43,9 @@ def responder(permiso, usuario="", agente=""):
 
 
 def rama_actual(cwd):
+    # Con timeout: un git colgado termina en un error, y el hook falla cerrado (deny).
     resultado = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True,
-                               text=True, cwd=cwd or None)
+                               text=True, cwd=cwd or None, timeout=10)
     return resultado.stdout.strip()
 
 
