@@ -45,6 +45,7 @@ def test_tabla_tickets_tiene_las_columnas_del_modelo(motor) -> None:
         "cerrado_en",
         "vence_primera_respuesta",
         "vence_resolucion",
+        "nivel",
     }
 
 

@@ -50,6 +50,7 @@ class TicketLeer(BaseModel):
     creado_en: datetime
     vence_primera_respuesta: datetime | None
     vence_resolucion: datetime | None
+    nivel: int
 
     @field_validator("creado_en")
     @classmethod
