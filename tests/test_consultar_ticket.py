@@ -51,6 +51,7 @@ def test_r8_consultar_ticket_existente_devuelve_todos_sus_datos(
         "vence_primera_respuesta": None,
         "vence_resolucion": None,
         "nivel": 1,
+        "marcas": [],
     }
 
 

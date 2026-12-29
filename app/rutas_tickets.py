@@ -5,7 +5,7 @@ from typing import Annotated
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.dependencias import obtener_sesion
@@ -18,7 +18,7 @@ from app.esquemas import (
     TicketDetalle,
     TicketLeer,
 )
-from app.modelos import Respuesta, Ticket
+from app.modelos import MarcaSla, Respuesta, Ticket
 from app.niveles import EscalamientoRechazado, escalar
 from app.sla import vencimientos
 
@@ -69,6 +69,22 @@ def listar_tickets(sesion: SesionDep) -> list[TicketLeer]:
         select(Ticket).order_by(Ticket.creado_en.desc(), Ticket.orden_creacion.desc())
     ).all()
     return [TicketLeer.model_validate(ticket) for ticket in tickets]
+
+
+@router.get("/vencidos", response_model=list[TicketDetalle])
+def listar_vencidos(sesion: SesionDep) -> list[TicketDetalle]:
+    """Vista de Operaciones: tickets con algún SLA vencido, del que se marcó primero al último."""
+    primera_marca = (
+        select(MarcaSla.ticket_id, func.min(MarcaSla.marcado_en).label("primera"))
+        .group_by(MarcaSla.ticket_id)
+        .subquery()
+    )
+    tickets = sesion.scalars(
+        select(Ticket)
+        .join(primera_marca, primera_marca.c.ticket_id == Ticket.id)
+        .order_by(primera_marca.c.primera, Ticket.orden_creacion)
+    ).all()
+    return [TicketDetalle.model_validate(ticket) for ticket in tickets]
 
 
 @router.get("/{ticket_id}", response_model=TicketDetalle)
