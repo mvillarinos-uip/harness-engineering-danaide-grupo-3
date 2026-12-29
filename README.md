@@ -54,7 +54,29 @@ los cambios.
    - `curl http://localhost:8000/salud` responde `{"estado":"ok"}`.
    - `curl -X POST http://localhost:8000/tickets -H "Content-Type: application/json" -d '{"nombre_cliente":"Ana","contacto_cliente":"ana@ejemplo.com","categoria":"consulta","prioridad":"media","descripcion":"Prueba"}'` responde `201` con el ticket creado.
    - `curl http://localhost:8000/tickets` lista ese ticket.
+   - Asignar, responder y consultar (MDA-2), con el `id` que devolvió la creación:
+     - `curl -X PUT http://localhost:8000/tickets/<id>/responsable -H "Content-Type: application/json" -d '{"nombre":"Laura Gomez"}'` responde `200` y deja el ticket "en curso".
+     - `curl -X POST http://localhost:8000/tickets/<id>/respuestas -H "Content-Type: application/json" -d '{"autor":"Laura Gomez","texto":"Ya lo revisamos"}'` responde `201`. Solo puede responder el responsable: otro autor, o un ticket sin responsable, responde `409`.
+     - `curl http://localhost:8000/tickets/<id>` devuelve el ticket con su `responsable` y sus `respuestas`.
 4. Apagar con `docker compose down`.
+
+### Actualizar una base que ya tenía tickets (MDA-2)
+
+MDA-2 suma la columna `responsable` a la tabla `tickets` y la tabla `respuestas`. La API crea las
+tablas que faltan al arrancar, pero **no agrega columnas a una tabla que ya existe**. Con una base
+creada antes de MDA-2, la API arranca y, aun así, toda operación sobre tickets (crear, listar,
+consultar, asignar y responder) responde `500` (en el log: `column tickets.responsable does not
+exist`); solo `/salud` sigue respondiendo. Hay dos salidas:
+
+- **Conservar los tickets.** Levantar la versión nueva (`docker compose up --build -d`) y agregar la
+  columna a mano, sin reiniciar la API:
+  `docker compose exec db psql -U mesa -d mesa_ayuda -c "ALTER TABLE tickets ADD COLUMN responsable VARCHAR(100);"`.
+  Los tickets previos quedan sin responsable.
+- **Empezar de cero** (los datos son sintéticos): `docker compose down -v` borra el volumen con
+  todos los tickets, y `docker compose up --build -d` crea la base completa.
+
+Sin Docker, con SQLite, alcanza con borrar el archivo `mesa_ayuda.db`: se recrea al arrancar. El
+proyecto no usa herramientas de migración; si el esquema vuelve a cambiar, esta sección se actualiza.
 
 ## Cómo trabajamos
 
