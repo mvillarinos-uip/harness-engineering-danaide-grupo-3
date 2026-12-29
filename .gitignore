@@ -1,5 +1,6 @@
 # Entornos virtuales y caches de Python
 .venv/
+.venv-inspect/
 __pycache__/
 *.py[cod]
 *.pyo
@@ -18,6 +19,9 @@ htmlcov/
 # Credenciales y configuración local de herramientas: el token del MCP va en ~/.cursor/mcp.json, nunca en el repo
 .cursor/mcp.json
 .claude/settings.local.json
+
+# Logs de Inspect (eval de la clase 5): guardan todo lo que se le mandó al modelo
+logs/
 
 # Claves y certificados (los mismos patrones que .cursorignore)
 *.pem

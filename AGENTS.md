@@ -14,6 +14,7 @@ API de tickets de soporte con SLA por prioridad y escalamiento (FastAPI + Postgr
 | `.cursor/skills/`, `.cursor/agents/` | `/siguiente-fase`, `/cerrar-fase` y el `revisor` | Al abrir o cerrar una fase |
 | `.cursor/hooks/`, `.cursorignore`, `.claude/` | Frenos del agente: comandos, lectura de secretos, spec primero, tests sin skip. Claude Code corre los mismos hooks desde `.claude/settings.json` | Si un hook frena una acción |
 | `.github/workflows/gates.yml`, `gates/`, `evals/` | Gates del CI: trazabilidad, eval del spec, secretos, lint y tests | Si un check del PR da rojo |
+| `evals/inspect_spec.py`, `docs/kit-clase-05.md` | Eval de specs con Inspect: un modelo escribe y un juez lo puntúa; `-T reglas=grupo` mide nuestra skill contra la del kit. A mano, no en el CI | Al cambiar la skill de specs o el modelo |
 | `docs/checklist-harness-seguro.md` | Controles de seguridad del harness y dónde está cada uno | Al tocar permisos, hooks o el CI |
 | `docs/mcp-github.md` | Leer historias por MCP (opcional) | Solo si se conecta el MCP |
 
@@ -35,7 +36,7 @@ En Linux o macOS, el Python del entorno es `.venv/bin/python`.
 - Un test por criterio, con su id: `test_r<n>_<qué verifica>`. Se escribe primero y se ve fallar antes del código.
 - PR al `main` del fork del grupo: `gh pr create --repo <usuario>/<fork> --base main`, con la tabla criterio → test, revisado por otra persona.
 - Fase nueva: `/siguiente-fase`. Fase terminada: `/cerrar-fase`. Antes de abrir el PR: subagente `revisor`.
-- Un check del CI en rojo es un hallazgo: se arregla o se anota en el PR. No se desactiva el gate. Una fase con criterios sin test no se cierra (`/cerrar-fase`).
+- Un check del CI en rojo es un hallazgo: se arregla. Si el que está mal es el gate, se anota en el PR y el gate se corrige en un PR propio, con acuerdo del equipo. No se desactiva el gate. Una fase con criterios sin test no se cierra (`/cerrar-fase`).
 - Si el spec o el plan no alcanzan para decidir, preguntá: no inventes.
 
 ## Qué no se toca

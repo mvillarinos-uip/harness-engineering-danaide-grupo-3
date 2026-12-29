@@ -44,6 +44,8 @@ def test_r8_consultar_ticket_existente_devuelve_todos_sus_datos(
         "descripcion": "La impresora de planta 2 no responde",
         "estado": "abierto",
         "creado_en": "2026-12-04T15:30:00Z",
+        "responsable": None,
+        "respuestas": [],
     }
 
 
