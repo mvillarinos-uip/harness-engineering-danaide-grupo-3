@@ -40,7 +40,37 @@ def test_tabla_tickets_tiene_las_columnas_del_modelo(motor) -> None:
         "descripcion",
         "estado",
         "creado_en",
+        "responsable",
     }
+
+
+def test_ticket_nuevo_no_tiene_responsable(sesion: Session) -> None:
+    """MDA-2 T1: un ticket recién creado no tiene responsable (columna nula)."""
+    ticket = _ticket()
+    sesion.add(ticket)
+    sesion.commit()
+    sesion.expire_all()
+
+    recuperado = sesion.scalar(select(Ticket).where(Ticket.id == ticket.id))
+
+    assert recuperado is not None
+    assert recuperado.responsable is None
+
+
+def test_persiste_y_recupera_el_responsable_del_ticket(sesion: Session) -> None:
+    """MDA-2 T1: el nombre del responsable se guarda tal cual y se puede reemplazar."""
+    ticket = _ticket(responsable="Laura Gómez", estado="en curso")
+    sesion.add(ticket)
+    sesion.commit()
+
+    ticket.responsable = "Pablo Ruiz"
+    sesion.commit()
+    sesion.expire_all()
+
+    recuperado = sesion.scalar(select(Ticket).where(Ticket.id == ticket.id))
+    assert recuperado is not None
+    assert recuperado.responsable == "Pablo Ruiz"
+    assert recuperado.estado == "en curso"
 
 
 def test_persiste_y_recupera_ticket_con_sus_datos(sesion: Session) -> None:

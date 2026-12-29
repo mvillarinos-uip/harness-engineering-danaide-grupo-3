@@ -9,12 +9,27 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.dependencias import obtener_sesion
-from app.esquemas import TicketCrear, TicketLeer
-from app.modelos import Ticket
+from app.esquemas import (
+    RespuestaCrear,
+    RespuestaLeer,
+    ResponsableAsignar,
+    TicketCrear,
+    TicketDetalle,
+    TicketLeer,
+)
+from app.modelos import Respuesta, Ticket
 
 router = APIRouter(prefix="/tickets", tags=["tickets"])
 
 SesionDep = Annotated[Session, Depends(obtener_sesion)]
+
+
+def _buscar_ticket(sesion: Session, ticket_id: str) -> Ticket:
+    """Devuelve el ticket con ese identificador; 404 si no existe."""
+    ticket = sesion.scalar(select(Ticket).where(Ticket.id == ticket_id))
+    if ticket is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ticket no encontrado")
+    return ticket
 
 
 @router.post("", status_code=status.HTTP_201_CREATED, response_model=TicketLeer)
@@ -40,10 +55,51 @@ def listar_tickets(sesion: SesionDep) -> list[TicketLeer]:
     return [TicketLeer.model_validate(ticket) for ticket in tickets]
 
 
-@router.get("/{ticket_id}", response_model=TicketLeer)
-def consultar_ticket(ticket_id: str, sesion: SesionDep) -> TicketLeer:
-    """Devuelve un ticket por su identificador; 404 si no existe."""
-    ticket = sesion.scalar(select(Ticket).where(Ticket.id == ticket_id))
-    if ticket is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ticket no encontrado")
-    return TicketLeer.model_validate(ticket)
+@router.get("/{ticket_id}", response_model=TicketDetalle)
+def consultar_ticket(ticket_id: str, sesion: SesionDep) -> TicketDetalle:
+    """Devuelve un ticket con su responsable y sus respuestas; 404 si no existe."""
+    return TicketDetalle.model_validate(_buscar_ticket(sesion, ticket_id))
+
+
+@router.put("/{ticket_id}/responsable", response_model=TicketDetalle)
+def asignar_responsable(
+    ticket_id: str, datos: ResponsableAsignar, sesion: SesionDep
+) -> TicketDetalle:
+    """Asigna o reasigna el ticket a una persona y lo deja en curso."""
+    ticket = _buscar_ticket(sesion, ticket_id)
+    ticket.responsable = datos.nombre
+    ticket.estado = "en curso"
+    sesion.commit()
+    return TicketDetalle.model_validate(ticket)
+
+
+@router.post(
+    "/{ticket_id}/respuestas", status_code=status.HTTP_201_CREATED, response_model=RespuestaLeer
+)
+def responder_ticket(
+    ticket_id: str, datos: RespuestaCrear, sesion: SesionDep
+) -> RespuestaLeer:
+    """Registra una respuesta del responsable, con su autor y su fecha en UTC.
+
+    Se rechaza con 409 si el ticket no tiene responsable o si el autor no es el responsable.
+    """
+    ticket = _buscar_ticket(sesion, ticket_id)
+    if ticket.responsable is None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="El ticket no tiene responsable: hay que asignarlo antes de responder",
+        )
+    if datos.autor.casefold() != ticket.responsable.casefold():
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Solo el responsable del ticket puede responderlo",
+        )
+    respuesta = Respuesta(
+        ticket_id=ticket.id,
+        autor=datos.autor,
+        texto=datos.texto,
+        creado_en=datetime.now(timezone.utc),
+    )
+    sesion.add(respuesta)
+    sesion.commit()
+    return RespuestaLeer.model_validate(respuesta)

@@ -12,6 +12,8 @@ spec está escrito y el equipo lo revisó.
 > Ajustada al repo del grupo: specs en `specs/NNN-<slug>/spec.md`, ramas `MDA-n-<slug>` y criterios
 > en español (CUANDO / MIENTRAS / DONDE / SI... ENTONCES... el sistema DEBE), con el mismo formato
 > que `specs/001-tickets/spec.md`. Si algo cambia, se cambia este archivo, no el pedido al agente.
+> Las reglas de escritura (pasos 5 a 7 y «Tamaño») tienen una copia en `evals/inspect_spec.py`
+> (`REGLAS_GRUPO`) para medirlas con Inspect: si cambian, se actualiza también.
 
 ## Pasos
 
