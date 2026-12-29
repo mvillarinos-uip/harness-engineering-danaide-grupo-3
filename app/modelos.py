@@ -25,6 +25,8 @@ class Ticket(Base):
     estado: Mapped[str] = mapped_column(String(20), nullable=False)
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     responsable: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    nota_cierre: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    cerrado_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     respuestas: Mapped[list["Respuesta"]] = relationship(
         back_populates="ticket",

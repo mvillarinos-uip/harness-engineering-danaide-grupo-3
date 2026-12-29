@@ -7,7 +7,7 @@ El setlist: el orden de los temas. Fases chicas, en orden de implementación. Ca
 - [x] 2 · MDA-2 Asignar y responder tickets
   - Spec: [`002-asignar-responder`](002-asignar-responder/spec.md). Un responsable por ticket (persona, nombre libre), reasignable; asignar pasa a "en curso"; solo el responsable responde.
   - Para el spec: ¿se asigna a una persona o a un equipo? ¿La categoría define el equipo? ¿Se puede reasignar? Candidata a partir en asignar y responder.
-- [ ] 3 · MDA-3 Cerrar tickets
+- [x] 3 · MDA-3 Cerrar tickets
   - Spec: [`003-cerrar-tickets`](003-cerrar-tickets/spec.md). Solo el responsable cierra un ticket en curso, con nota de cierre obligatoria; un ticket cerrado rechaza respuestas y asignaciones; no se reabre.
   - Para el spec: regla candidata, un ticket cerrado rechaza nuevas respuestas. ¿Se puede reabrir? ¿Hace falta una nota de cierre?
 - [ ] 4 · MDA-4 SLA por prioridad (vencimientos)

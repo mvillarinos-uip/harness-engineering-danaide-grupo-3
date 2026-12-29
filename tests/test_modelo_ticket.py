@@ -41,6 +41,8 @@ def test_tabla_tickets_tiene_las_columnas_del_modelo(motor) -> None:
         "estado",
         "creado_en",
         "responsable",
+        "nota_cierre",
+        "cerrado_en",
     }
 
 
@@ -115,3 +117,17 @@ def test_id_es_unico_en_la_base(sesion: Session) -> None:
     sesion.add(_ticket(id=identificador))
     with pytest.raises(IntegrityError):
         sesion.commit()
+
+
+def test_ticket_nuevo_no_tiene_cierre(sesion: Session) -> None:
+    """MDA-3 T1: un ticket recién creado no tiene nota ni fecha de cierre (columnas nulas)."""
+    ticket = _ticket()
+    sesion.add(ticket)
+    sesion.commit()
+    sesion.expire_all()
+
+    recuperado = sesion.scalar(select(Ticket).where(Ticket.id == ticket.id))
+
+    assert recuperado is not None
+    assert recuperado.nota_cierre is None
+    assert recuperado.cerrado_en is None

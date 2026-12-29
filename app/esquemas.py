@@ -73,6 +73,15 @@ class RespuestaCrear(BaseModel):
     texto: str = Field(min_length=1, max_length=1000)
 
 
+class CierreCrear(BaseModel):
+    """Datos para cerrar un ticket: quién lo cierra y la nota de cierre."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    autor: str = Field(min_length=1, max_length=100)
+    nota: str = Field(min_length=1, max_length=1000)
+
+
 class RespuestaLeer(BaseModel):
     """Respuesta tal como se devuelve por la API."""
 
@@ -94,3 +103,11 @@ class TicketDetalle(TicketLeer):
 
     responsable: str | None
     respuestas: list[RespuestaLeer]
+    nota_cierre: str | None
+    cerrado_en: datetime | None
+
+    @field_validator("cerrado_en")
+    @classmethod
+    def _cierre_en_utc(cls, valor: datetime | None) -> datetime | None:
+        """Devuelve la fecha de cierre en UTC, o None si el ticket no está cerrado."""
+        return None if valor is None else _a_utc(valor)
