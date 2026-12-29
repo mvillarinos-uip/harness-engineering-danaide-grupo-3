@@ -35,7 +35,7 @@ corrieron en la máquina y en un contenedor `python:3.12-slim`, **no en GitHub A
 | 6 | La prueba de humo con `docker compose up` y PostgreSQL está documentada en el README, pero ningún test ni gate la ejecuta: `tests/test_infraestructura.py` solo revisa los archivos. | A asignar en la revisión del PR |
 | 7 | Si se conecta el MCP: verificar sus permisos efectivos y dónde vive la credencial. El token queda en `~/.cursor/mcp.json`, fuera del repo, pero el agente podría leerlo por terminal: el hook `comandos` solo frena `.env`. Usar un token de solo lectura con vencimiento corto. | Quien lo conecte |
 | 8 | Ajustar el umbral de la eval a la constitución del grupo: hoy es el 70 del kit. | El equipo |
-| 9 | Acordar los gates en la constitución: `constitution.md` (Calidad) dice que todavía no hay gates automáticos acordados y que no se agregan hasta acordarlos. Mergear este PR implica ese acuerdo: actualizar esa línea en el mismo PR o justo después. | El equipo, en la revisión de este PR |
+| 9 | **Resuelto.** `constitution.md` (Calidad) dice que los gates del CI tienen que estar en verde para mergear a `main` y que se agregan, se cambian o se sacan por PR, con acuerdo del equipo. | El equipo |
 | 10 | Los tests de los hooks, los gates y la eval (`python -m pytest -q evals/tests gates/tests .cursor/hooks/tests`) no corren en el CI, y uno de los del kit falla en Linux: usa una ruta de Windows en el test del hook `contexto`. Hoy se corren a mano. | A asignar en la revisión del PR |
 | 11 | Probar los hooks dentro de Cursor (payload real de los eventos, matcher `Write`, Execution Log). El hook `tests_sin_skip` lee el evento como `spec_primero`; si Cursor usa otros nombres de campo, deja pasar todo en silencio. | A asignar en la revisión del PR |
 
