@@ -48,12 +48,20 @@ class TicketLeer(BaseModel):
     descripcion: str
     estado: str
     creado_en: datetime
+    vence_primera_respuesta: datetime | None
+    vence_resolucion: datetime | None
 
     @field_validator("creado_en")
     @classmethod
     def _en_utc(cls, valor: datetime) -> datetime:
         """Devuelve la fecha en UTC; SQLite puede devolverla sin zona horaria."""
         return _a_utc(valor)
+
+    @field_validator("vence_primera_respuesta", "vence_resolucion")
+    @classmethod
+    def _vencimiento_en_utc(cls, valor: datetime | None) -> datetime | None:
+        """Devuelve el vencimiento en UTC, o None si el ticket es anterior a MDA-4."""
+        return None if valor is None else _a_utc(valor)
 
 
 class ResponsableAsignar(BaseModel):
