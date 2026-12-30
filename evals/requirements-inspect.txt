@@ -5,3 +5,5 @@ inspect-ai==0.3.297
 openai==3.71.0
 anthropic==2.21.0
 xai-sdk==1.21.0
+# Gemini: con esta versión corrió el grupo la eval de la entrega (30/12/2026).
+google-genai==3.12.0
