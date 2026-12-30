@@ -101,6 +101,7 @@ archivo del repo:
 | xAI (Grok) | `XAI_API_KEY` | `grok/<modelo>` |
 | OpenAI | `OPENAI_API_KEY` | `openai/<modelo>` |
 | Anthropic | `ANTHROPIC_API_KEY` | `anthropic/<modelo>` |
+| Google (Gemini) | `GOOGLE_API_KEY` | `google/<modelo>` |
 
 ```powershell
 $env:XAI_API_KEY = "..."                                   # en bash: export XAI_API_KEY=...
