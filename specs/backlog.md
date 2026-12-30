@@ -7,16 +7,17 @@ El setlist: el orden de los temas. Fases chicas, en orden de implementación. Ca
 - [x] 2 · MDA-2 Asignar y responder tickets
   - Spec: [`002-asignar-responder`](002-asignar-responder/spec.md). Un responsable por ticket (persona, nombre libre), reasignable; asignar pasa a "en curso"; solo el responsable responde.
   - Para el spec: ¿se asigna a una persona o a un equipo? ¿La categoría define el equipo? ¿Se puede reasignar? Candidata a partir en asignar y responder.
-- [ ] 3 · MDA-3 Cerrar tickets
+- [x] 3 · MDA-3 Cerrar tickets
   - Spec: [`003-cerrar-tickets`](003-cerrar-tickets/spec.md). Solo el responsable cierra un ticket en curso, con nota de cierre obligatoria; un ticket cerrado rechaza respuestas y asignaciones; no se reabre.
   - Para el spec: regla candidata, un ticket cerrado rechaza nuevas respuestas. ¿Se puede reabrir? ¿Hace falta una nota de cierre?
-- [ ] 4 · MDA-4 SLA por prioridad (vencimientos)
+- [x] 4 · MDA-4 SLA por prioridad (vencimientos)
   - Spec: [`004-sla-vencimientos`](004-sla-vencimientos/spec.md). Horas corridas desde la creación: alta 1 h / 8 h, media 4 h / 24 h, baja 8 h / 72 h (primera respuesta / resolución). Solo fija y muestra los vencimientos; marcar lo vencido es MDA-6.
   - Para el spec: ¿SLA en horas hábiles o corridas? ¿Cuánto dura cada SLA por prioridad (baja, media, alta)? Candidata a partir en primera respuesta y resolución.
-- [ ] 5 · MDA-5 Escalar de nivel (1, 2 y 3)
+- [x] 5 · MDA-5 Escalar de nivel (1, 2 y 3)
   - Spec: [`005-escalar-nivel`](005-escalar-nivel/spec.md). Todo ticket nace en nivel 1 y sube de a uno hasta el 3, sin bajar; se escala un ticket abierto o en curso; el responsable queda igual.
   - Para el spec: ¿todo ticket nace en nivel 1? ¿Se escala de a un nivel? ¿Se puede bajar de nivel? ¿Quién escala?
-- [ ] 6 · MDA-6 SLA vencido: marcar y escalar ← la entrega del curso (8/1/2027)
+- [x] 6 · MDA-6 SLA vencido: marcar y escalar ← la entrega del curso (8/1/2027)
+  - Spec: [`006-sla-vencido`](006-sla-vencido/spec.md). El sistema marca solo el SLA vencido (primera respuesta o resolución), escala con la regla de MDA-5 y Operaciones ve los vencidos.
   - Para el spec: ¿cada vencimiento escala una sola vez aunque el chequeo se repita? ¿Qué pasa si el ticket ya está en nivel 3? Horas corridas, como fijó MDA-4.
 - [ ] 7 · MDA-7 Reportes para operaciones
   - Diferida: MDA-6 no la necesita; lee niveles y SLA que dejan MDA-4, MDA-5 y MDA-6. Se retoma después de la entrega.
