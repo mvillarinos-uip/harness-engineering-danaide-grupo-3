@@ -48,12 +48,21 @@ class TicketLeer(BaseModel):
     descripcion: str
     estado: str
     creado_en: datetime
+    vence_primera_respuesta: datetime | None
+    vence_resolucion: datetime | None
+    nivel: int
 
     @field_validator("creado_en")
     @classmethod
     def _en_utc(cls, valor: datetime) -> datetime:
         """Devuelve la fecha en UTC; SQLite puede devolverla sin zona horaria."""
         return _a_utc(valor)
+
+    @field_validator("vence_primera_respuesta", "vence_resolucion")
+    @classmethod
+    def _vencimiento_en_utc(cls, valor: datetime | None) -> datetime | None:
+        """Devuelve el vencimiento en UTC, o None si el ticket es anterior a MDA-4."""
+        return None if valor is None else _a_utc(valor)
 
 
 class ResponsableAsignar(BaseModel):
@@ -73,6 +82,15 @@ class RespuestaCrear(BaseModel):
     texto: str = Field(min_length=1, max_length=1000)
 
 
+class CierreCrear(BaseModel):
+    """Datos para cerrar un ticket: quién lo cierra y la nota de cierre."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    autor: str = Field(min_length=1, max_length=100)
+    nota: str = Field(min_length=1, max_length=1000)
+
+
 class RespuestaLeer(BaseModel):
     """Respuesta tal como se devuelve por la API."""
 
@@ -89,8 +107,34 @@ class RespuestaLeer(BaseModel):
         return _a_utc(valor)
 
 
+class MarcaSlaLeer(BaseModel):
+    """Marca de SLA vencido tal como se devuelve por la API."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    sla: str
+    marcado_en: datetime
+    nivel_antes: int
+    nivel_despues: int
+
+    @field_validator("marcado_en")
+    @classmethod
+    def _en_utc(cls, valor: datetime) -> datetime:
+        """Devuelve la fecha en UTC; SQLite puede devolverla sin zona horaria."""
+        return _a_utc(valor)
+
+
 class TicketDetalle(TicketLeer):
     """Ticket con su responsable y sus respuestas, de la más antigua a la más reciente."""
 
     responsable: str | None
     respuestas: list[RespuestaLeer]
+    nota_cierre: str | None
+    cerrado_en: datetime | None
+    marcas: list[MarcaSlaLeer]
+
+    @field_validator("cerrado_en")
+    @classmethod
+    def _cierre_en_utc(cls, valor: datetime | None) -> datetime | None:
+        """Devuelve la fecha de cierre en UTC, o None si el ticket no está cerrado."""
+        return None if valor is None else _a_utc(valor)
