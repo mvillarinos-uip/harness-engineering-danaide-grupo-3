@@ -13,8 +13,11 @@ services:
       timeout: 5s
       retries: 10
 
+  # La API y el verificador crean las tablas al arrancar. Si chocan en una base vacía, uno falla: se
+  # reinicia y las encuentra creadas.
   api:
     build: .
+    restart: on-failure
     environment:
       DATABASE_URL: postgresql+psycopg://mesa:${POSTGRES_PASSWORD}@db:5432/mesa_ayuda
     ports:
@@ -25,6 +28,7 @@ services:
 
   verificador:
     build: .
+    restart: on-failure
     command: ["python", "-m", "app.verificador"]
     environment:
       DATABASE_URL: postgresql+psycopg://mesa:${POSTGRES_PASSWORD}@db:5432/mesa_ayuda

@@ -31,6 +31,16 @@ def test_compose_define_api_y_postgresql() -> None:
     assert "postgresql+psycopg://" in compose
 
 
+def test_compose_reinicia_la_api_y_el_verificador_si_fallan_al_arrancar() -> None:
+    """Los dos crean las tablas: si chocan en una base vacía, el que falla vuelve a intentar."""
+    compose = _leer("docker-compose.yml")
+    api = compose.split("\n  api:")[1].split("\n  verificador:")[0]
+    verificador = compose.split("\n  verificador:")[1].split("\nvolumes:")[0]
+
+    assert "restart: on-failure" in api
+    assert "restart: on-failure" in verificador
+
+
 def test_compose_no_tiene_secretos_fijos() -> None:
     """La contraseña de PostgreSQL se toma del entorno, no queda escrita en el repo."""
     compose = _leer("docker-compose.yml")
