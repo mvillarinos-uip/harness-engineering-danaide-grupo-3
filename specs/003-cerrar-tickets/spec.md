@@ -49,6 +49,7 @@ Los ids son estables: no se renumeran. Cada criterio se vuelve al menos un test 
 - **R9.** CUANDO se consulta un ticket, el sistema DEBE devolver también su nota de cierre y la fecha y hora de cierre (o su ausencia, si el ticket no está cerrado).
 - **R10.** SI se cierra un identificador que no corresponde a ningún ticket, ENTONCES el sistema DEBE informar que el ticket no existe.
 - **R11.** SI se rechaza un cierre, ENTONCES el sistema DEBE informar el motivo.
+- **R12.** CUANDO se listan los tickets, el sistema DEBE devolver la fecha y hora de cierre de cada uno (o su ausencia, si no está cerrado), sin la nota de cierre.
 
 ## Fuera de alcance
 
@@ -70,3 +71,5 @@ Lo que este tema no toca:
 - ¿Hace falta al menos una respuesta registrada antes de cerrar? Propuesta: no; la nota de cierre ya deja constancia y un pedido puede resolverse por otro medio.
 
 Decisiones acordadas en la entrevista: solo el responsable cierra un ticket en curso; la nota de cierre es obligatoria (1 a 1000 caracteres) y queda con la fecha y hora de cierre en UTC; un ticket cerrado rechaza respuestas y nuevas asignaciones; no se reabre; una sola fase, sin partir.
+
+Decisión del 31/12/2026: el listado muestra la fecha de cierre, pero no la nota, que se ve al consultar el ticket (R12).

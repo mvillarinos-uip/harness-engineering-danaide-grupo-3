@@ -23,7 +23,7 @@ Un endpoint nuevo sobre el router de tickets: `POST /tickets/{ticket_id}/cierre`
 |----|-----------|--------|
 | D9 | No se reabre (propuesta del spec) | Ninguna ruta de reapertura |
 | D10 | No hace falta una respuesta previa para cerrar | Un test con prefijo `test_r1_` cierra un ticket sin respuestas |
-| D11 | `GET /tickets` queda como está, sin datos de cierre, igual que MDA-2 dejó el listado sin responsable | Sin criterio propio; si el equipo lo quiere, es un cambio chico del esquema del listado |
+| D11 | `GET /tickets` incluye `cerrado_en`, sin `nota_cierre` | **Decidida el 31/12/2026** (R12, `T8`); la propuesta era dejar el listado sin datos de cierre. El campo pasa a `TicketLeer`, así que también lo devuelve la creación, siempre en `null` |
 
 ## Lo que el spec no nombra
 
@@ -40,4 +40,4 @@ Un endpoint nuevo sobre el router de tickets: `POST /tickets/{ticket_id}/cierre`
 
 ## Validación
 
-Cada criterio `R1` a `R11` con al menos un test `test_r<n>_...` en los archivos de MDA-3, suite completa en verde junto con MDA-1 y MDA-2, lint con las reglas del CI y prueba de humo con Docker Compose: asignar, responder, cerrar, intentar responder y consultar.
+Cada criterio `R1` a `R12` con al menos un test `test_r<n>_...` en los archivos de MDA-3, suite completa en verde junto con MDA-1 y MDA-2, lint con las reglas del CI y prueba de humo con Docker Compose: asignar, responder, cerrar, intentar responder y consultar.

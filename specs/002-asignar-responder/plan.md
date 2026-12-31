@@ -26,7 +26,7 @@ Se implementa la propuesta del spec salvo que el equipo diga otra cosa; si cambi
 |----|-----------|--------|
 | D10 | Asignar a quien ya es responsable se acepta y el ticket queda igual | Un test más con prefijo `test_r2_` |
 | D11 | No se distingue respuesta interna de respuesta al cliente | Ningún campo extra |
-| D12 | `GET /tickets` incluye `responsable` pero no las respuestas | Cambia el esquema del listado; no tiene criterio `R<n>` propio. Si el equipo prefiere dejar el listado como está, se saca de `T5` |
+| D12 | `GET /tickets` incluye `responsable` pero no las respuestas | **Confirmada el 31/12/2026** (R12, `T9`). El campo pasa a `TicketLeer`, así que también lo devuelve la creación, siempre en `null` |
 
 ## Lo que el spec no nombra
 
@@ -44,4 +44,4 @@ Se implementa la propuesta del spec salvo que el equipo diga otra cosa; si cambi
 
 ## Validación
 
-Cada criterio `R1` a `R11` tiene al menos un test con prefijo `test_r<n>_...` en los archivos de MDA-2, ejecutado con `.venv\Scripts\python -m pytest` (en verde, junto con los 54 de MDA-1). Lint con las reglas del CI. Prueba de humo con `docker compose up` y PostgreSQL: asignar, reasignar, responder y consultar.
+Cada criterio `R1` a `R12` tiene al menos un test con prefijo `test_r<n>_...` en los archivos de MDA-2, ejecutado con `.venv\Scripts\python -m pytest` (en verde, junto con los 54 de MDA-1). Lint con las reglas del CI. Prueba de humo con `docker compose up` y PostgreSQL: asignar, reasignar, responder y consultar.
