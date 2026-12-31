@@ -28,6 +28,15 @@ def test_r1_marca_la_primera_respuesta_vencida(sesion: Session) -> None:
     assert slas_marcados(sesion, ticket) == ["primera_respuesta"]
 
 
+def test_r1_marca_justo_en_el_vencimiento(sesion: Session) -> None:
+    """R1: a la hora exacta del vencimiento ya está vencido."""
+    ticket = ticket_alta(sesion)
+
+    verificar_vencidos(sesion, VENCE_RESPUESTA)
+
+    assert slas_marcados(sesion, ticket) == ["primera_respuesta"]
+
+
 def test_r1_no_marca_antes_del_vencimiento(sesion: Session) -> None:
     """R1: antes del vencimiento no hay marca."""
     ticket = ticket_alta(sesion)

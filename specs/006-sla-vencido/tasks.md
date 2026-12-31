@@ -18,7 +18,7 @@ Cada una: test, ver fallar, código, suite verde, commit (`MDA-6 T<n>: ...`).
 
 | Criterio | Tests |
 |---|---|
-| R1 | `test_sla_vencido.py::test_r1_marca_la_primera_respuesta_vencida`<br>`test_sla_vencido.py::test_r1_no_marca_antes_del_vencimiento`<br>`test_sla_vencido.py::test_r1_marca_un_ticket_abierto_sin_responsable`<br>`test_sla_vencido.py::test_r1_no_marca_tickets_sin_vencimientos` |
+| R1 | `test_sla_vencido.py::test_r1_marca_la_primera_respuesta_vencida`<br>`test_sla_vencido.py::test_r1_marca_justo_en_el_vencimiento`<br>`test_sla_vencido.py::test_r1_no_marca_antes_del_vencimiento`<br>`test_sla_vencido.py::test_r1_marca_un_ticket_abierto_sin_responsable`<br>`test_sla_vencido.py::test_r1_no_marca_tickets_sin_vencimientos` |
 | R2 | `test_sla_vencido.py::test_r2_marca_la_resolucion_vencida`<br>`test_sla_vencido.py::test_r2_si_vencen_los_dos_se_marcan_los_dos` |
 | R3 | `test_sla_vencido.py::test_r3_respondido_antes_del_vencimiento_no_se_marca`<br>`test_sla_vencido.py::test_r3_una_respuesta_tardia_no_evita_la_marca`<br>`test_bloqueo_de_fila.py::test_r3_la_fecha_de_la_respuesta_es_la_del_pedido` |
 | R4 | `test_sla_vencido.py::test_r4_cerrado_antes_del_vencimiento_no_se_marca`<br>`test_bloqueo_de_fila.py::test_r4_la_fecha_de_cierre_es_la_del_pedido` |
