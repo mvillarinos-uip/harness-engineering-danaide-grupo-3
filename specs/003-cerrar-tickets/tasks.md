@@ -9,6 +9,7 @@ Cada una: test, ver fallar, código, suite verde, commit (`MDA-3 T<n>: ...`).
 - [x] **T5** Errores: ticket inexistente o ID no UUID (`404`) y motivo informado en cada rechazo de cierre (R10, R11). `~0.5 h` `← T3`
 - [x] **T6** Nota de migración en el `README.md` y prueba de humo (hecha con SQLite y uvicorn; con Docker Compose y PostgreSQL queda para una persona del grupo). `~0.5 h` `← T4, T5`
 - [x] **T7** Tachar `[x] 3 · MDA-3` en `specs/backlog.md`, suite y lint completos y tabla de trazabilidad `R1..R11` → test (por archivo) para el PR. `~0.5 h` `← T6`
+- [x] **T8** El listado devuelve la fecha de cierre, sin la nota (R12, D11). `~0.5 h` `← T4`
 
 ## Trazabilidad criterio → test
 
@@ -27,3 +28,4 @@ La tabla del PR #12, con el formato que lee `gates/trazabilidad.py` (`archivo::t
 | R9 | `test_ticket_cerrado.py::test_r9_la_consulta_de_un_ticket_cerrado_devuelve_nota_y_fecha`<br>`test_ticket_cerrado.py::test_r9_la_consulta_de_un_ticket_no_cerrado_devuelve_cierre_nulo` |
 | R10 | `test_errores_cierre.py::test_r10_cerrar_un_ticket_inexistente_informa_que_no_existe` |
 | R11 | `test_errores_cierre.py::test_r11_informa_el_motivo_si_el_ticket_no_esta_en_curso`<br>`test_errores_cierre.py::test_r11_informa_el_motivo_si_no_es_el_responsable`<br>`test_errores_cierre.py::test_r11_informa_el_campo_si_la_nota_es_invalida` |
+| R12 | `test_listado_responsable_cierre.py::test_r12_el_listado_devuelve_la_fecha_de_cierre_en_utc`<br>`test_listado_responsable_cierre.py::test_r12_un_ticket_sin_cerrar_se_lista_sin_fecha_de_cierre`<br>`test_listado_responsable_cierre.py::test_r12_el_listado_no_devuelve_la_nota_de_cierre` |
