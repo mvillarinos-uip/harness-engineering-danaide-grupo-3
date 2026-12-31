@@ -22,6 +22,8 @@ Una función de dominio, `verificar_vencidos(sesion, ahora)` en `app/vencidos.py
 ## Lo que el spec no nombra
 
 - Cerrado entre el vencimiento y la verificación: no se marca (ticket no verificable). MDA-7 medirá el cumplimiento.
+- R5 tiene un límite conocido, aceptado el 31/12/2026: el proceso espera 60 s después de cada pasada, así que en el peor caso marca un poco después del minuto (lo que tarda la pasada). La prueba de humo acepta hasta 65 s.
+- La API y el verificador crean las tablas al arrancar y pueden chocar en una base vacía: Compose reinicia al que falla, hasta 5 veces.
 - Falla de una verificación (base caída): el proceso registra el error y vuelve a intentar al minuto siguiente; no se cae.
 
 ## Lo que necesita el OK del equipo antes de implementar

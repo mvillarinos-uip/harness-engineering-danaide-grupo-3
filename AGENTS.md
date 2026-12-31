@@ -13,7 +13,7 @@ API de tickets de soporte con SLA por prioridad y escalamiento (FastAPI + Postgr
 | `docker-compose.yml`, `.env.example` | API + PostgreSQL | Al probar con Docker |
 | `.cursor/skills/`, `.cursor/agents/` | `/siguiente-fase`, `/cerrar-fase` y el `revisor` | Al abrir o cerrar una fase |
 | `.cursor/hooks/`, `.cursorignore`, `.claude/` | Frenos del agente: comandos, lectura de secretos, spec primero, tests sin skip. Claude Code corre los mismos hooks desde `.claude/settings.json` | Si un hook frena una acción |
-| `.github/workflows/gates.yml`, `gates/`, `evals/` | Gates del CI: trazabilidad, eval del spec, secretos, lint y tests | Si un check del PR da rojo |
+| `.github/workflows/gates.yml`, `gates/`, `evals/` | Gates del CI: trazabilidad, eval del spec, secretos, lint y tests, y prueba de humo con PostgreSQL | Si un check del PR da rojo |
 | `evals/inspect_spec.py`, `docs/kit-clase-05.md` | Eval de specs con Inspect: un modelo escribe y un juez lo puntúa; `-T reglas=grupo` mide nuestra skill contra la del kit. A mano, no en el CI | Al cambiar la skill de specs o el modelo |
 | `docs/checklist-harness-seguro.md` | Controles de seguridad del harness y dónde está cada uno | Al tocar permisos, hooks o el CI |
 | `docs/mcp-github.md` | Leer historias por MCP (opcional) | Solo si se conecta el MCP |
@@ -25,7 +25,7 @@ En Linux o macOS, el Python del entorno es `.venv/bin/python`.
 - Entorno: `python -m venv .venv`, luego `.venv/Scripts/python -m pip install -r requirements.txt`.
 - Tests (SQLite en memoria): `.venv/Scripts/python -m pytest -q`.
 - App sin Docker: `.venv/Scripts/python -m uvicorn app.main:app --reload`; sin `DATABASE_URL` usa SQLite local.
-- App con Docker: copiar `.env.example` a `.env`, definir `POSTGRES_PASSWORD` y correr `docker compose up --build -d`.
+- App con Docker: copiar `.env.example` a `.env`, definir `POSTGRES_PASSWORD` y correr `docker compose up --build -d`. Con los servicios levantados, `python gates/humo.py` corre la prueba de humo (crea tickets de prueba).
 - Lint: `.venv/Scripts/python -m pip install ruff`, luego `.venv/Scripts/python -m ruff check --select E,F,W --ignore E501 .` (las mismas reglas que el CI).
 - Tests del harness (hooks, gates y eval; el CI no los corre): `.venv/Scripts/python -m pytest -q evals/tests gates/tests .cursor/hooks/tests .cursor/skills/cerrar-fase/tests .claude/hooks/tests`.
 - Claude Code se abre en la raíz del repo: lee `.claude/settings.json` (hooks y reglas deny) solo de la carpeta donde arranca la sesión. Abierto en una subcarpeta, no corre ninguno de los dos.
