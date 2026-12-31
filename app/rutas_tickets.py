@@ -122,6 +122,7 @@ def responder_ticket(
 
     Se rechaza con 409 si el ticket no tiene responsable o si el autor no es el responsable.
     """
+    pedida_en = datetime.now(timezone.utc)  # antes de esperar el bloqueo: es la que cuenta para el SLA
     ticket = _buscar_ticket(sesion, ticket_id, bloquear=True)
     _rechazar_si_esta_cerrado(ticket, "responder")
     if ticket.responsable is None:
@@ -138,7 +139,7 @@ def responder_ticket(
         ticket_id=ticket.id,
         autor=datos.autor,
         texto=datos.texto,
-        creado_en=datetime.now(timezone.utc),
+        creado_en=pedida_en,
     )
     sesion.add(respuesta)
     sesion.commit()
@@ -151,6 +152,7 @@ def cerrar_ticket(ticket_id: str, datos: CierreCrear, sesion: SesionDep) -> Tick
 
     Se rechaza con 409 si el ticket no está en curso o si quien cierra no es el responsable.
     """
+    pedido_en = datetime.now(timezone.utc)  # antes de esperar el bloqueo: es la que cuenta para el SLA
     ticket = _buscar_ticket(sesion, ticket_id, bloquear=True)
     if ticket.estado != "en curso":
         raise HTTPException(
@@ -164,7 +166,7 @@ def cerrar_ticket(ticket_id: str, datos: CierreCrear, sesion: SesionDep) -> Tick
         )
     ticket.estado = "cerrado"
     ticket.nota_cierre = datos.nota
-    ticket.cerrado_en = datetime.now(timezone.utc)
+    ticket.cerrado_en = pedido_en
     sesion.commit()
     return TicketDetalle.model_validate(ticket)
 

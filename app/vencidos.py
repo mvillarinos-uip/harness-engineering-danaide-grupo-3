@@ -2,11 +2,11 @@
 
 from datetime import datetime
 
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, and_, or_, select
 from sqlalchemy.orm import Session
 
 from app.esquemas import _a_utc
-from app.modelos import MarcaSla, Ticket
+from app.modelos import MarcaSla, Respuesta, Ticket
 from app.niveles import NIVEL_MAXIMO, escalar
 
 PRIMERA_RESPUESTA = "primera_respuesta"
@@ -26,17 +26,31 @@ def _resolucion_vencida(ticket: Ticket, ahora: datetime) -> bool:
     return ahora >= _a_utc(ticket.vence_resolucion)
 
 
+def _sin_marca(sla: str) -> ColumnElement[bool]:
+    return ~Ticket.marcas.any(MarcaSla.sla == sla)
+
+
 def verificar_vencidos(sesion: Session, ahora: datetime) -> int:
     """Marca los SLA vencidos de los tickets verificables. Devuelve cuántas marcas nuevas registró.
 
-    Bloquea esos tickets hasta el commit, siempre en el mismo orden: así dos pasadas no se traban.
+    Bloquea hasta el commit solo los tickets que tienen algo para marcar, siempre en el mismo orden:
+    así dos pasadas no se traban y el resto de los tickets queda libre. El filtro solo achica la
+    lista. Lo que decide es la verificación de abajo, que lee marcas y respuestas con el ticket ya
+    bloqueado: si otra pasada lo marcó mientras esta esperaba, no lo marca de nuevo.
     """
+    falta_primera_respuesta = and_(
+        Ticket.vence_primera_respuesta <= ahora,
+        _sin_marca(PRIMERA_RESPUESTA),
+        ~Ticket.respuestas.any(Respuesta.creado_en <= Ticket.vence_primera_respuesta),
+    )
+    falta_resolucion = and_(Ticket.vence_resolucion <= ahora, _sin_marca(RESOLUCION))
     tickets = sesion.scalars(
         select(Ticket)
         .where(
             Ticket.estado != "cerrado",
             Ticket.vence_primera_respuesta.is_not(None),
             Ticket.vence_resolucion.is_not(None),
+            or_(falta_primera_respuesta, falta_resolucion),
         )
         .order_by(Ticket.orden_creacion)
         .with_for_update()
