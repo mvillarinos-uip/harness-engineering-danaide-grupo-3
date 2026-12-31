@@ -82,3 +82,25 @@ jobs:
           for f in requirements*.txt; do [ -f "$f" ] && pip install --quiet -r "$f"; done
           if [ -f pyproject.toml ]; then pip install --quiet -e . 2>/dev/null || true; fi
           eval "$COMANDO_TESTS"
+
+  humo-postgresql:
+    name: Prueba de humo (PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Levantar la API, el verificador y PostgreSQL
+        # Contraseña al azar para esta corrida: la base se descarta con el runner.
+        run: |
+          CLAVE=$(openssl rand -hex 16)
+          echo "::add-mask::$CLAVE"
+          echo "POSTGRES_PASSWORD=$CLAVE" >> "$GITHUB_ENV"
+          POSTGRES_PASSWORD=$CLAVE docker compose up --build -d --quiet-pull
+      - name: Prueba de humo
+        run: python -u gates/humo.py
+      - name: Logs de los servicios
+        if: failure()
+        run: docker compose ps -a && docker compose logs --no-color --tail 100

@@ -1,7 +1,7 @@
 # Los mismos gates en GitLab
 
 El sandbox vive en GitHub y los gates corren con Actions (`.github/workflows/gates.yml`). En un
-GitLab propio, los mismos cuatro gates pueden configurarse en un `.gitlab-ci.yml`. Este ejemplo es
+GitLab propio, cuatro de esos gates (todos menos la prueba de humo) pueden configurarse en un `.gitlab-ci.yml`. Este ejemplo es
 para adaptar al flujo y al entorno del grupo; no corre en el sandbox.
 
 ## Ejemplo de gates en Gitflow

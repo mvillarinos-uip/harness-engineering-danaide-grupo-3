@@ -50,7 +50,8 @@ los cambios.
 
 1. Copiar `.env.example` a `.env` y cambiar `POSTGRES_PASSWORD`.
 2. Levantar la API y PostgreSQL: `docker compose up --build -d`.
-3. Prueba de humo:
+3. Prueba de humo. `python gates/humo.py` la corre entera en un minuto y medio, y el CI la corre en cada PR.
+   Crea tickets de prueba. Los mismos pasos, a mano:
    - `curl http://localhost:8000/salud` responde `{"estado":"ok"}`.
    - `curl -X POST http://localhost:8000/tickets -H "Content-Type: application/json" -d '{"nombre_cliente":"Ana","contacto_cliente":"ana@ejemplo.com","categoria":"consulta","prioridad":"media","descripcion":"Prueba"}'` responde `201` con el ticket creado.
    - `curl http://localhost:8000/tickets` lista ese ticket.
