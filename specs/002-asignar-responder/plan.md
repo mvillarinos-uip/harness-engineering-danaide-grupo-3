@@ -34,7 +34,7 @@ Se implementa la propuesta del spec salvo que el equipo diga otra cosa; si cambi
 - Nombre o texto con solo espacios: se trata como vacío y se rechaza (test en `T2` y `T4`).
 - `ticket_id` con formato no UUID: `404`, como en `GET` (test en `T6`).
 - Un rechazo no deja rastro: ni respuesta registrada, ni cambio de responsable ni de estado (cada test de rechazo lo verifica).
-- Asignar y responder desde dos pedidos simultáneos: último en escribir gana; MDA-2 no agrega bloqueos (sin criterio en el spec).
+- Asignar y responder desde dos pedidos simultáneos: el segundo espera al primero y decide con lo que quedó guardado (`SELECT … FOR UPDATE` sobre el ticket). MDA-2 salió sin bloqueos; se agregaron el 31/12/2026, con D11 del plan 006.
 
 ## Lo que necesita el OK del equipo antes de implementar
 

@@ -16,7 +16,7 @@ La tabla del PR #14, con el formato que lee `gates/trazabilidad.py` (`archivo::t
 |---|---|
 | R1 | `test_escalar_nivel.py::test_r1_un_ticket_nuevo_nace_en_nivel_1`<br>`test_escalar_nivel.py::test_r1_ignora_el_nivel_enviado_al_crear` |
 | R2 | `test_escalar_nivel.py::test_r2_la_consulta_y_el_listado_devuelven_el_nivel` |
-| R3 | `test_escalar_nivel.py::test_r3_escalar_sube_un_nivel` |
+| R3 | `test_escalar_nivel.py::test_r3_escalar_sube_un_nivel`<br>`test_bloqueo_de_fila.py::test_r3_escalar_bloquea_el_ticket` |
 | R4 | `test_escalar_nivel.py::test_r4_escalar_no_cambia_otros_datos` |
 | R5 | `test_escalar_nivel.py::test_r5_rechaza_escalar_un_ticket_en_nivel_3` |
 | R6 | `test_escalar_nivel.py::test_r6_rechaza_escalar_un_ticket_cerrado` |
