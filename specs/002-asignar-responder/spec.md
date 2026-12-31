@@ -51,7 +51,7 @@ Los ids son estables: no se renumeran. Cada criterio se vuelve al menos un test 
 - **R9.** CUANDO se consulta un ticket, el sistema DEBE devolver también su responsable (o su ausencia) y sus respuestas, de la más antigua a la más reciente (y en caso de empate en fecha y hora, en el orden en que se registraron).
 - **R10.** SI se asigna o se responde a un identificador que no corresponde a ningún ticket, ENTONCES el sistema DEBE informar que el ticket no existe.
 - **R11.** SI se rechaza una asignación o una respuesta, ENTONCES el sistema DEBE informar el motivo.
-- **R12.** CUANDO se listan los tickets, el sistema DEBE devolver también el responsable de cada uno (o su ausencia).
+- **R12.** CUANDO se listan los tickets, el sistema DEBE devolver también el responsable de cada uno (o su ausencia), sin las respuestas.
 
 ## Fuera de alcance
 
@@ -73,4 +73,4 @@ Lo que este tema no toca:
 
 Decisiones acordadas en la entrevista: un solo responsable por ticket, persona y no equipo; reasignable mientras el ticket no esté cerrado; asignar pasa el estado de "abierto" a "en curso"; responder no cambia el estado; solo el responsable responde, con varias respuestas por ticket; nombre en texto libre de hasta 100 caracteres; una sola fase, sin partir.
 
-Decisión del 31/12/2026: el listado de tickets (R10 de MDA-1) muestra el responsable, sin las respuestas (R12).
+Decisión del 31/12/2026: el listado de tickets (R10 de MDA-1) muestra el responsable, sin las respuestas (R12). Vale para el listado de todos los tickets; la vista de vencidos (spec 006, R10) no cambia. Al crear un ticket también se devuelve ese dato, siempre ausente.

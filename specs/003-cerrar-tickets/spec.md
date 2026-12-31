@@ -72,4 +72,4 @@ Lo que este tema no toca:
 
 Decisiones acordadas en la entrevista: solo el responsable cierra un ticket en curso; la nota de cierre es obligatoria (1 a 1000 caracteres) y queda con la fecha y hora de cierre en UTC; un ticket cerrado rechaza respuestas y nuevas asignaciones; no se reabre; una sola fase, sin partir.
 
-Decisión del 31/12/2026: el listado muestra la fecha de cierre, pero no la nota, que se ve al consultar el ticket (R12).
+Decisión del 31/12/2026: el listado muestra la fecha de cierre, pero no la nota, que se ve al consultar el ticket (R12). Vale para el listado de todos los tickets; la vista de vencidos (spec 006, R10) no cambia. Al crear un ticket también se devuelve ese dato, siempre ausente.

@@ -65,3 +65,25 @@ def test_r12_el_listado_no_devuelve_la_nota_de_cierre(cliente: TestClient, sesio
 
     assert "nota_cierre" not in _del_listado(cliente, ticket_id)
     assert cliente.get(f"/tickets/{ticket_id}").json()["nota_cierre"] == "Resuelto"
+
+
+def test_r12_un_ticket_recien_creado_no_tiene_responsable_ni_cierre(cliente: TestClient) -> None:
+    """R12 (002 y 003): la creación devuelve los dos datos en null, aunque se los envíen."""
+    respuesta = cliente.post(
+        "/tickets",
+        json={
+            "nombre_cliente": "Ana Pérez",
+            "contacto_cliente": "ana@ejemplo.com",
+            "categoria": "incidente",
+            "prioridad": "media",
+            "descripcion": "La impresora no responde",
+            "responsable": RESPONSABLE,
+            "cerrado_en": "2026-12-31T12:00:00Z",
+        },
+    )
+
+    assert respuesta.status_code == 201
+    creado = respuesta.json()
+    assert (creado["responsable"], creado["cerrado_en"]) == (None, None)
+    listado = _del_listado(cliente, creado["id"])
+    assert (listado["responsable"], listado["cerrado_en"]) == (None, None)

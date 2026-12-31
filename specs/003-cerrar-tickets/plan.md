@@ -19,6 +19,8 @@ Un endpoint nuevo sobre el router de tickets: `POST /tickets/{ticket_id}/cierre`
 
 ### Pendientes de confirmar (preguntas abiertas del spec)
 
+La que lleva fecha ya se decidió.
+
 | ID | Propuesta | Efecto |
 |----|-----------|--------|
 | D9 | No se reabre (propuesta del spec) | Ninguna ruta de reapertura |

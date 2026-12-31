@@ -13,7 +13,7 @@ Cada una: test, ver fallar, código, suite verde, commit (`MDA-3 T<n>: ...`).
 
 ## Trazabilidad criterio → test
 
-La tabla del PR #12, con el formato que lee `gates/trazabilidad.py` (`archivo::test`, desde `tests/`).
+La tabla del PR #12, con el formato que lee `gates/trazabilidad.py` (`archivo::test`, desde `tests/`). La fila R12 se sumó el 31/12/2026; sus tests comparten archivo con el R12 de MDA-2, porque prueban el mismo listado.
 
 | Criterio | Tests |
 |---|---|
@@ -28,4 +28,4 @@ La tabla del PR #12, con el formato que lee `gates/trazabilidad.py` (`archivo::t
 | R9 | `test_ticket_cerrado.py::test_r9_la_consulta_de_un_ticket_cerrado_devuelve_nota_y_fecha`<br>`test_ticket_cerrado.py::test_r9_la_consulta_de_un_ticket_no_cerrado_devuelve_cierre_nulo` |
 | R10 | `test_errores_cierre.py::test_r10_cerrar_un_ticket_inexistente_informa_que_no_existe` |
 | R11 | `test_errores_cierre.py::test_r11_informa_el_motivo_si_el_ticket_no_esta_en_curso`<br>`test_errores_cierre.py::test_r11_informa_el_motivo_si_no_es_el_responsable`<br>`test_errores_cierre.py::test_r11_informa_el_campo_si_la_nota_es_invalida` |
-| R12 | `test_listado_responsable_cierre.py::test_r12_el_listado_devuelve_la_fecha_de_cierre_en_utc`<br>`test_listado_responsable_cierre.py::test_r12_un_ticket_sin_cerrar_se_lista_sin_fecha_de_cierre`<br>`test_listado_responsable_cierre.py::test_r12_el_listado_no_devuelve_la_nota_de_cierre` |
+| R12 | `test_listado_responsable_cierre.py::test_r12_el_listado_devuelve_la_fecha_de_cierre_en_utc`<br>`test_listado_responsable_cierre.py::test_r12_un_ticket_sin_cerrar_se_lista_sin_fecha_de_cierre`<br>`test_listado_responsable_cierre.py::test_r12_el_listado_no_devuelve_la_nota_de_cierre`<br>`test_listado_responsable_cierre.py::test_r12_un_ticket_recien_creado_no_tiene_responsable_ni_cierre` |

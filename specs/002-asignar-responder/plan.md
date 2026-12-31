@@ -20,7 +20,7 @@ Dos endpoints nuevos sobre el router de tickets: `PUT /tickets/{ticket_id}/respo
 
 ### Pendientes de confirmar (preguntas abiertas del spec)
 
-Se implementa la propuesta del spec salvo que el equipo diga otra cosa; si cambia, cambia primero el spec.
+Se implementa la propuesta del spec salvo que el equipo diga otra cosa; si cambia, cambia primero el spec. La que lleva fecha ya se decidió.
 
 | ID | Propuesta | Efecto |
 |----|-----------|--------|
