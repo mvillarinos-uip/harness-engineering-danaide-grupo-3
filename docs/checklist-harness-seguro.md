@@ -29,7 +29,7 @@ GitHub no deja mergearlo (le falta, además, la aprobación).
 
 | # | Qué falta | Con quién |
 |---|---|---|
-| 1 | **Resuelto.** Las Actions del fork corren los cuatro gates en cada PR y en cada push a `main`. | Propietario del fork (`mvillarinos-uip`): es quien tiene el permiso |
+| 1 | **Resuelto.** Las Actions del fork corren los gates en cada PR y en cada push a `main`. | Propietario del fork (`mvillarinos-uip`): es quien tiene el permiso |
 | 2 | **Resuelto.** `main` exige los cuatro checks (con la rama al día) y una aprobación, también para admins, sin push forzado ni borrado. #1 a #9 se mergearon antes, sin review registrada. | Propietario del fork |
 | 3 | Datos personales: acordar si «los logs no llevan nombre ni contacto» es un criterio del spec o una regla de la constitución, y qué datos expone el listado (hoy devuelve nombre y contacto de todos los tickets). | El equipo (decisión de producto); a asignar en la revisión del PR |
 | 4 | Un control para datos que no son sintéticos: gitleaks no los detecta y hoy depende de la revisión del PR. | A asignar en la revisión del PR |

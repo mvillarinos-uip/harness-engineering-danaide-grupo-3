@@ -5,8 +5,8 @@ Sigue la prueba de humo del README contra http://127.0.0.1:8000 y sale con 1 en 
 no da lo esperado. Tarda hasta un minuto y medio, porque espera una pasada del verificador.
 
 Cubre lo que los tests no ven, porque corren con SQLite: que la imagen arranca, que el esquema se
-crea en PostgreSQL, que el servicio `verificador` marca solo y que dos cambios simultáneos sobre un
-ticket no se pisan. Solo usa datos sintéticos y crea tickets: no correrlo contra una base que importe.
+crea en PostgreSQL, que el servicio `verificador` marca solo y que dos escalamientos simultáneos no se
+pisan. Los otros cruces (cierre, asignación, respuesta, verificador) no los prueba. Solo usa datos sintéticos y crea tickets: no correrlo contra una base que importe.
 """
 import json
 import subprocess
@@ -22,6 +22,8 @@ RESPONSABLE = "Laura Gomez"
 ESPERA_ARRANQUE = 60
 # El verificador pasa cada 60 s más lo que tarda la pasada (límite conocido de R5 de MDA-6).
 DEMORA_MAXIMA = 65
+# Uno es normal: la API y el verificador pueden chocar al crear las tablas en una base vacía.
+REINICIOS_MAXIMOS = 1
 
 
 def pedir(metodo, ruta, cuerpo=None):
@@ -40,13 +42,27 @@ def pedir(metodo, ruta, cuerpo=None):
         try:
             return error.code, json.loads(texto)
         except ValueError:
-            return error.code, texto
+            return error.code, {"texto": texto}
 
 
 def sql(sentencia):
     """Comando de Compose que corre la sentencia en la base."""
     return ["docker", "compose", "exec", "-T", "db", "psql", "-U", "mesa", "-d", "mesa_ayuda",
             "-v", "ON_ERROR_STOP=1", "-qtAc", sentencia]
+
+
+def consultar(sentencia):
+    return subprocess.run(sql(sentencia), capture_output=True, text=True, check=True).stdout.strip()
+
+
+def esperar_sesiones(paso, condicion, cantidad):
+    """Espera hasta que esa cantidad de sesiones de la base cumpla la condición."""
+    for _ in range(20):
+        sesiones = consultar(f"SELECT count(*) FROM pg_stat_activity WHERE {condicion}")
+        if sesiones == str(cantidad):
+            break
+        time.sleep(0.1)
+    verificar(paso, sesiones, str(cantidad))
 
 
 def verificar(paso, obtenido, esperado):
@@ -98,7 +114,7 @@ def recorrido():
     respuesta = {"autor": RESPONSABLE, "texto": "Ya lo revisamos"}
     verificar("sin responsable no se responde", pedir("POST", f"{ruta}/respuestas", respuesta)[0], 409)
     codigo, asignado = pedir("PUT", f"{ruta}/responsable", {"nombre": RESPONSABLE})
-    verificar("asignar lo deja en curso", (codigo, asignado["estado"]), (200, "en curso"))
+    verificar("asignar lo deja en curso", (codigo, asignado.get("estado")), (200, "en curso"))
     verificar("el responsable responde", pedir("POST", f"{ruta}/respuestas", respuesta)[0], 201)
     verificar("otra persona no", pedir("POST", f"{ruta}/respuestas", {**respuesta, "autor": "Pedro"})[0], 409)
 
@@ -107,13 +123,13 @@ def recorrido():
               [niveles[0][1].get("nivel"), niveles[1][1].get("nivel"), niveles[2][0]], [2, 3, 409])
 
     codigo, cerrado = pedir("POST", f"{ruta}/cierre", {"autor": RESPONSABLE, "nota": "Se cambio el toner"})
-    verificar("el responsable lo cierra", (codigo, cerrado["estado"]), (200, "cerrado"))
+    verificar("el responsable lo cierra", (codigo, cerrado.get("estado")), (200, "cerrado"))
     verificar("cerrado no se responde ni se asigna",
               [pedir("POST", f"{ruta}/respuestas", respuesta)[0],
                pedir("PUT", f"{ruta}/responsable", {"nombre": "Pedro"})[0]], [409, 409])
     consultado = pedir("GET", ruta)[1]
     verificar("la consulta trae responsable, respuestas y nota de cierre",
-              (consultado["responsable"], len(consultado["respuestas"]), consultado["nota_cierre"]),
+              (consultado.get("responsable"), len(consultado.get("respuestas", [])), consultado.get("nota_cierre")),
               (RESPONSABLE, 1, "Se cambio el toner"))
 
 
@@ -121,20 +137,12 @@ def choque():
     """Dos escalamientos a la vez: otra sesión retiene el ticket para que los dos se crucen seguro."""
     ticket = crear()
     retener = subprocess.Popen(sql(
-        f"BEGIN; SELECT 1 FROM tickets WHERE id = '{ticket['id']}' FOR UPDATE; SELECT pg_sleep(4); COMMIT;"
+        f"BEGIN; SELECT 1 FROM tickets WHERE id = '{ticket['id']}' FOR UPDATE; SELECT pg_sleep(12); COMMIT;"
     ), stdout=subprocess.DEVNULL)
-    # Espera a que la otra sesión tenga el ticket tomado antes de escalar.
-    for _ in range(20):
-        dormidas = subprocess.run(
-            sql("SELECT count(*) FROM pg_stat_activity WHERE wait_event = 'PgSleep'"),
-            capture_output=True, text=True, check=True).stdout.strip()
-        if dormidas == "1":
-            break
-        time.sleep(0.1)
-    else:
-        verificar("retener el ticket desde otra sesión", dormidas, "1")
+    esperar_sesiones("otra sesión retiene el ticket", "wait_event = 'PgSleep'", 1)
     with ThreadPoolExecutor(2) as hilos:
         pedidos = [hilos.submit(pedir, "POST", f"/tickets/{ticket['id']}/escalamiento") for _ in range(2)]
+        esperar_sesiones("los dos escalamientos esperan a la vez", "wait_event_type = 'Lock'", 2)
         codigos = [p.result()[0] for p in pedidos]
     verificar("la otra sesión soltó el ticket", retener.wait(timeout=30), 0)
     nivel = pedir("GET", f"/tickets/{ticket['id']}")[1]["nivel"]
@@ -169,12 +177,24 @@ def esperar_marca(ticket_id):
               0 <= demora <= DEMORA_MAXIMA, True)
 
 
+def sin_reinicios_de_mas():
+    """Los servicios se reinician si fallan: un gate en verde no puede tapar uno que se cae seguido."""
+    for servicio in ("api", "verificador"):
+        contenedor = subprocess.run(["docker", "compose", "ps", "-q", servicio],
+                                    capture_output=True, text=True, check=True).stdout.strip()
+        reinicios = int(subprocess.run(["docker", "inspect", "-f", "{{.RestartCount}}", contenedor],
+                                       capture_output=True, text=True, check=True).stdout)
+        verificar(f"{servicio}: {reinicios} reinicios (máximo {REINICIOS_MAXIMOS})",
+                  reinicios <= REINICIOS_MAXIMOS, True)
+
+
 def main():
     esperar_api()
     vencido = preparar_vencido()  # primero, así el resto corre mientras vence
     recorrido()
     choque()
     esperar_marca(vencido)
+    sin_reinicios_de_mas()
     print("Prueba de humo completa.")
 
 

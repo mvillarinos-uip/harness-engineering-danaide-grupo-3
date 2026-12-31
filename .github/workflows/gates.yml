@@ -100,6 +100,7 @@ jobs:
           echo "POSTGRES_PASSWORD=$CLAVE" >> "$GITHUB_ENV"
           POSTGRES_PASSWORD=$CLAVE docker compose up --build -d --quiet-pull
       - name: Prueba de humo
+        timeout-minutes: 4 # si se cuelga, falla el paso y salen los logs
         run: python -u gates/humo.py
       - name: Logs de los servicios
         if: failure()
