@@ -192,9 +192,9 @@ def main():
     esperar_api()
     vencido = preparar_vencido()  # primero, así el resto corre mientras vence
     recorrido()
-    choque()
     esperar_marca(vencido)
     sin_reinicios_de_mas()
+    choque()
     print("Prueba de humo completa.")
 
 
