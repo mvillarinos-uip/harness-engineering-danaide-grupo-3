@@ -27,13 +27,19 @@ def _resolucion_vencida(ticket: Ticket, ahora: datetime) -> bool:
 
 
 def verificar_vencidos(sesion: Session, ahora: datetime) -> int:
-    """Marca los SLA vencidos de los tickets verificables. Devuelve cuántas marcas nuevas registró."""
+    """Marca los SLA vencidos de los tickets verificables. Devuelve cuántas marcas nuevas registró.
+
+    Bloquea esos tickets hasta el commit, siempre en el mismo orden: así dos pasadas no se traban.
+    """
     tickets = sesion.scalars(
-        select(Ticket).where(
+        select(Ticket)
+        .where(
             Ticket.estado != "cerrado",
             Ticket.vence_primera_respuesta.is_not(None),
             Ticket.vence_resolucion.is_not(None),
         )
+        .order_by(Ticket.orden_creacion)
+        .with_for_update()
     ).all()
     nuevas = 0
     for ticket in tickets:

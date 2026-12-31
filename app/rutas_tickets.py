@@ -27,9 +27,15 @@ router = APIRouter(prefix="/tickets", tags=["tickets"])
 SesionDep = Annotated[Session, Depends(obtener_sesion)]
 
 
-def _buscar_ticket(sesion: Session, ticket_id: str) -> Ticket:
-    """Devuelve el ticket con ese identificador; 404 si no existe."""
-    ticket = sesion.scalar(select(Ticket).where(Ticket.id == ticket_id))
+def _buscar_ticket(sesion: Session, ticket_id: str, *, bloquear: bool = False) -> Ticket:
+    """Devuelve el ticket con ese identificador; 404 si no existe.
+
+    Con `bloquear`, otra operación que quiera modificar el mismo ticket espera al commit de esta.
+    """
+    consulta = select(Ticket).where(Ticket.id == ticket_id)
+    if bloquear:
+        consulta = consulta.with_for_update()
+    ticket = sesion.scalar(consulta)
     if ticket is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ticket no encontrado")
     return ticket
@@ -98,7 +104,7 @@ def asignar_responsable(
     ticket_id: str, datos: ResponsableAsignar, sesion: SesionDep
 ) -> TicketDetalle:
     """Asigna o reasigna el ticket a una persona y lo deja en curso."""
-    ticket = _buscar_ticket(sesion, ticket_id)
+    ticket = _buscar_ticket(sesion, ticket_id, bloquear=True)
     _rechazar_si_esta_cerrado(ticket, "asignar")
     ticket.responsable = datos.nombre
     ticket.estado = "en curso"
@@ -116,7 +122,7 @@ def responder_ticket(
 
     Se rechaza con 409 si el ticket no tiene responsable o si el autor no es el responsable.
     """
-    ticket = _buscar_ticket(sesion, ticket_id)
+    ticket = _buscar_ticket(sesion, ticket_id, bloquear=True)
     _rechazar_si_esta_cerrado(ticket, "responder")
     if ticket.responsable is None:
         raise HTTPException(
@@ -145,7 +151,7 @@ def cerrar_ticket(ticket_id: str, datos: CierreCrear, sesion: SesionDep) -> Tick
 
     Se rechaza con 409 si el ticket no está en curso o si quien cierra no es el responsable.
     """
-    ticket = _buscar_ticket(sesion, ticket_id)
+    ticket = _buscar_ticket(sesion, ticket_id, bloquear=True)
     if ticket.estado != "en curso":
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -166,7 +172,7 @@ def cerrar_ticket(ticket_id: str, datos: CierreCrear, sesion: SesionDep) -> Tick
 @router.post("/{ticket_id}/escalamiento", response_model=TicketDetalle)
 def escalar_ticket(ticket_id: str, sesion: SesionDep) -> TicketDetalle:
     """Sube el ticket un nivel; 409 con el motivo si está cerrado o ya en nivel 3."""
-    ticket = _buscar_ticket(sesion, ticket_id)
+    ticket = _buscar_ticket(sesion, ticket_id, bloquear=True)
     try:
         escalar(ticket)
     except EscalamientoRechazado as rechazo:

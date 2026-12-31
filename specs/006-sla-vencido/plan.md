@@ -18,6 +18,7 @@ Una función de dominio, `verificar_vencidos(sesion, ahora)` en `app/vencidos.py
 | D8 | `GET /tickets/vencidos`: tickets con al menos una marca, de la marca más vieja a la más nueva, con marcas y nivel | Filtro en `GET /tickets` | Una ruta con un solo propósito; `GET /tickets` queda igual. Se declara antes de `/{ticket_id}` | R10 |
 | D9 | Nivel 3: la marca se registra con `nivel_antes` = `nivel_despues` = 3 | Rechazar o lanzar error | R7, decidido por el grupo | R7 |
 | D10 | Una escalación por marca: dos SLA vencidos suben dos niveles | Una sola por ticket | Decidido por el grupo | R6 |
+| D11 | Quien modifica un ticket lo bloquea al leerlo (`SELECT … FOR UPDATE`): `verificar_vencidos` y las rutas de asignar, responder, cerrar y escalar | Aceptar el choque como riesgo; una columna de versión, que cambia el esquema y obliga a reintentar | Sin bloqueo, dos escalamientos a la vez se pisaban y un ticket que se estaba cerrando podía quedar marcado, escalado o reasignado. Mientras dura una pasada, los cambios sobre tickets abiertos esperan. SQLite ignora el bloqueo: los tests miran que la consulta lo pida | R6, y R3 del 005 y R4, R7 y R8 del 003 |
 
 ## Lo que el spec no nombra
 
