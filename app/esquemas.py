@@ -51,6 +51,8 @@ class TicketLeer(BaseModel):
     vence_primera_respuesta: datetime | None
     vence_resolucion: datetime | None
     nivel: int
+    responsable: str | None
+    cerrado_en: datetime | None
 
     @field_validator("creado_en")
     @classmethod
@@ -62,6 +64,12 @@ class TicketLeer(BaseModel):
     @classmethod
     def _vencimiento_en_utc(cls, valor: datetime | None) -> datetime | None:
         """Devuelve el vencimiento en UTC, o None si el ticket es anterior a MDA-4."""
+        return None if valor is None else _a_utc(valor)
+
+    @field_validator("cerrado_en")
+    @classmethod
+    def _cierre_en_utc(cls, valor: datetime | None) -> datetime | None:
+        """Devuelve la fecha de cierre en UTC, o None si el ticket no está cerrado."""
         return None if valor is None else _a_utc(valor)
 
 
@@ -125,16 +133,8 @@ class MarcaSlaLeer(BaseModel):
 
 
 class TicketDetalle(TicketLeer):
-    """Ticket con su responsable y sus respuestas, de la más antigua a la más reciente."""
+    """Ticket con su nota de cierre, sus marcas y sus respuestas, de la más antigua a la más reciente."""
 
-    responsable: str | None
     respuestas: list[RespuestaLeer]
     nota_cierre: str | None
-    cerrado_en: datetime | None
     marcas: list[MarcaSlaLeer]
-
-    @field_validator("cerrado_en")
-    @classmethod
-    def _cierre_en_utc(cls, valor: datetime | None) -> datetime | None:
-        """Devuelve la fecha de cierre en UTC, o None si el ticket no está cerrado."""
-        return None if valor is None else _a_utc(valor)
